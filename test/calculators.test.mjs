@@ -187,6 +187,9 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
   assert.ok(fs.existsSync(path.join(distDir, 'sitemap.xml')));
   assert.ok(fs.existsSync(path.join(distDir, 'robots.txt')));
 
+  const appJs = fs.readFileSync(path.join(distDir, 'assets', 'app.js'), 'utf8');
+  assert.match(appJs, /from '\.\/calculators\.js\?v=[a-f0-9]{8}';/);
+
   const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
   for (const p of PLATFORMS) {
     const htmlPath = path.join(distDir, p.slug, 'index.html');

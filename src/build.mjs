@@ -120,6 +120,7 @@ const ASSET_HASH = crypto
   .createHash('sha1')
   .update(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'styles.css')))
   .update(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'app.js')))
+  .update(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'calculators.js')))
   .digest('hex')
   .slice(0, 8);
 
@@ -185,6 +186,7 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <link rel="icon" type="image/svg+xml" href="${prefix}assets/favicon.svg">
   <link rel="stylesheet" href="${prefix}assets/styles.css?v=${ASSET_HASH}">
+  <script>try{var t=localStorage.getItem('cfc-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   ${schemas}
 </head>
 <body data-page="${escapeHtml(pageId)}">
@@ -1353,7 +1355,7 @@ function buildHeaders() {
   Referrer-Policy: strict-origin-when-cross-origin
 
 /assets/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 `;
 }
 
@@ -1361,6 +1363,13 @@ export function build() {
   const { baseUrl } = parseArgs();
   ensureCleanDir(DIST);
   copyDir(path.join(ROOT, 'src', 'assets'), path.join(DIST, 'assets'));
+
+  const appJsPath = path.join(DIST, 'assets', 'app.js');
+  const appJsSrc = fs.readFileSync(appJsPath, 'utf8').replace(
+    "from './calculators.js';",
+    `from './calculators.js?v=${ASSET_HASH}';`
+  );
+  fs.writeFileSync(appJsPath, appJsSrc, 'utf8');
 
   fs.writeFileSync(path.join(DIST, 'index.html'), buildHubPage(baseUrl), 'utf8');
   fs.writeFileSync(path.join(DIST, '404.html'), build404Page(), 'utf8');
