@@ -1,0 +1,158 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  calculateTikTokShop,
+  calculateWhop,
+  calculateSkool,
+  calculatePatreon,
+  calculateWhatnot,
+  calculateVinted,
+  comparePlatforms,
+} from '../src/assets/calculators.js';
+import { PLATFORMS } from '../src/platforms.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('TikTok Shop US forward & reverse pricing match', () => {
+  const forward = calculateTikTokShop({
+    region: 'us',
+    mode: 'forward',
+    salePrice: 50,
+    referralRatePct: 6,
+    affiliateRatePct: 14,
+    cogs: 10,
+    sellerShipping: 5,
+    adSpend: 0,
+  });
+  assert.equal(forward.platformFee, 3);
+  assert.equal(forward.affiliateFee, 7);
+  assert.equal(forward.netProfit, 25);
+
+  const reverse = calculateTikTokShop({
+    region: 'us',
+    mode: 'reverse',
+    targetProfit: 25,
+    referralRatePct: 6,
+    affiliateRatePct: 14,
+    cogs: 10,
+    sellerShipping: 5,
+  });
+  assert.equal(reverse.salePrice, 50);
+  assert.equal(reverse.netProfit, 25);
+});
+
+test('Whop domestic card, ACH cap, and payout fees', () => {
+  const card = calculateWhop({
+    price: 100,
+    monthlySales: 10,
+    paymentMethod: 'card',
+    payoutType: 'standard_ach',
+    payoutsPerMonth: 2,
+  });
+  assert.equal(card.perSaleFee, 3); // 2.70 + 0.30
+  assert.equal(card.processingMonthly, 30);
+  assert.equal(card.payoutFeeMonthly, 5);
+  assert.equal(card.netMonthly, 965);
+
+  const ach = calculateWhop({
+    price: 1000,
+    monthlySales: 1,
+    paymentMethod: 'ach',
+    payoutType: 'none',
+  });
+  assert.equal(ach.perSaleFee, 5); // 1.5% capped at $5
+});
+
+test('Skool Hobby vs Pro break-even flips above $1,268/mo', () => {
+  const low = calculateSkool({ memberPrice: 49, activeMembers: 10, plan: 'auto' }); // $490/mo
+  assert.equal(low.recommendedPlan, 'hobby');
+
+  const high = calculateSkool({ memberPrice: 49, activeMembers: 30, plan: 'auto' }); // $1,470/mo
+  assert.equal(high.recommendedPlan, 'pro');
+  assert.ok(high.proMonthlySavings > 0);
+
+  const bigTicket = calculateSkool({ memberPrice: 950, activeMembers: 5, plan: 'pro' });
+  assert.equal(bigTicket.proRatePct, 3.9);
+});
+
+test('Patreon Standard 10% and iOS 30% fees', () => {
+  const web = calculatePatreon({ pledgePrice: 10, patrons: 10, planRatePct: 10, paymentMethod: 'us_card' });
+  assert.equal(web.platformFee, 1);
+  assert.equal(web.processingFee, 0.59);
+  assert.equal(web.netPerPledge, 8.41);
+
+  const ios = calculatePatreon({ pledgePrice: 10, patrons: 1, planRatePct: 10, paymentMethod: 'ios_iap' });
+  assert.equal(ios.processingFee, 3);
+  assert.equal(ios.netPerPledge, 6);
+});
+
+test('Whatnot split commission (item only) + processing (order total) + $1,500 cap', () => {
+  const std = calculateWhatnot({
+    itemPrice: 100,
+    buyerShipping: 10,
+    salesTax: 10,
+    commissionPct: 8,
+    cap1500: true,
+    cogs: 40,
+  });
+  assert.equal(std.commissionFee, 8);
+  assert.equal(std.totalOrderValue, 120);
+  assert.equal(std.processingFee, 3.78); // 120 * 0.029 + 0.30
+  assert.equal(std.payoutBeforeCogs, 88.22);
+  assert.equal(std.netProfit, 48.22);
+
+  const capped = calculateWhatnot({
+    itemPrice: 2000,
+    buyerShipping: 0,
+    salesTax: 0,
+    commissionPct: 8,
+    cap1500: true,
+  });
+  assert.equal(capped.commissionFee, 120); // 8% of 1500 only
+});
+
+test('Vinted 0% seller fee and buyer checkout total', () => {
+  const res = calculateVinted({
+    listingPrice: 40,
+    region: 'uk',
+    buyerShipping: 3.3,
+    bumpCost: 2,
+    cogs: 10,
+  });
+  assert.equal(res.currency, '£');
+  assert.equal(res.sellerCommission, 0);
+  assert.equal(res.sellerPayout, 38);
+  assert.equal(res.sellerNetProfit, 28);
+  assert.equal(res.buyerProtectionFee, 2.7);
+  assert.equal(res.buyerTotalCheckout, 46);
+});
+
+test('comparePlatforms returns all 7 rows sorted by monthlyNet desc', () => {
+  const rows = comparePlatforms(49, 30);
+  assert.equal(rows.length, 7);
+  for (let i = 1; i < rows.length; i++) {
+    assert.ok(rows[i - 1].monthlyNet >= rows[i].monthlyNet);
+  }
+});
+
+test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll', () => {
+  const distDir = path.join(ROOT, 'dist');
+  assert.ok(fs.existsSync(path.join(distDir, 'index.html')));
+  assert.ok(fs.existsSync(path.join(distDir, '.nojekyll')));
+  assert.ok(fs.existsSync(path.join(distDir, 'sitemap.xml')));
+  assert.ok(fs.existsSync(path.join(distDir, 'robots.txt')));
+
+  const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+  for (const p of PLATFORMS) {
+    const htmlPath = path.join(distDir, p.slug, 'index.html');
+    assert.ok(fs.existsSync(htmlPath), `Missing ${htmlPath}`);
+    const html = fs.readFileSync(htmlPath, 'utf8');
+    assert.match(html, /application\/ld\+json/);
+    assert.match(html, /SoftwareApplication/);
+    assert.match(html, /FAQPage/);
+    assert.ok(sitemap.includes(`/${p.slug}/`), `Sitemap missing ${p.slug}`);
+  }
+});

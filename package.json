@@ -1,0 +1,14 @@
+{
+  "name": "creator-fee-calc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Free, instant 2027 fee and profit calculators for TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted.",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test test/calculators.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
