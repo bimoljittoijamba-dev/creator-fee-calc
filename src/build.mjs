@@ -2,10 +2,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, PLATFORMS } from './platforms.js';
+import { BLOG_POSTS } from './blog.js';
+import { STATIC_PAGES } from './pages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
+
+const PLATFORM_MONOS = {
+  'tiktok-shop': 'TT',
+  whop: 'WH',
+  skool: 'SK',
+  patreon: 'PT',
+  whatnot: 'WN',
+  vinted: 'VN',
+};
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -44,7 +55,7 @@ function copyDir(src, dest) {
 
 function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks, bodyHtml, activeSlug = '' }) {
   const navItems = [
-    { label: 'Compare All', href: `${prefix}`, slug: '' },
+    { label: 'Compare', href: `${prefix}`, slug: '' },
     ...PLATFORMS.map((p) => ({
       label: p.shortName,
       href: `${prefix}${p.slug}/`,
@@ -61,8 +72,22 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
     )
     .join('');
 
-  const footerLinks = PLATFORMS.map(
-    (p) => `<a href="${prefix}${p.slug}/">${escapeHtml(p.shortName)}</a>`
+  const extraNav = `
+    <span class="nav-sep" aria-hidden="true"></span>
+    <a href="${prefix}blog/"${activeSlug === 'blog' ? ' class="active" aria-current="page"' : ''}>Blog</a>
+    <a href="${prefix}about/"${activeSlug === 'about' ? ' class="active" aria-current="page"' : ''}>About</a>
+  `;
+
+  const calcFooterLinks = PLATFORMS.map(
+    (p) => `<li><a href="${prefix}${p.slug}/">${escapeHtml(p.shortName)} Calculator</a></li>`
+  ).join('');
+
+  const blogFooterLinks = BLOG_POSTS.map(
+    (b) => `<li><a href="${prefix}blog/${b.slug}/">${escapeHtml(b.title.split(':')[0])}</a></li>`
+  ).join('');
+
+  const legalFooterLinks = STATIC_PAGES.map(
+    (pg) => `<li><a href="${prefix}${pg.slug}/">${escapeHtml(pg.navLabel)}</a></li>`
   ).join('');
 
   const canonicalTag = canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : '';
@@ -96,11 +121,15 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="${prefix}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
         <span>${SITE.name}</span>
         <span class="brand-badge">${SITE.year}</span>
       </a>
-      <nav class="nav-links" aria-label="Calculators">
+      <nav class="nav-links" aria-label="Primary Navigation">
         ${navHtml}
+        ${extraNav}
       </nav>
       <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark mode</button>
     </div>
@@ -111,13 +140,43 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <strong>${SITE.name}</strong> — Free ${SITE.year} creator &amp; marketplace fee calculators. Runs 100% locally in your browser.
+    <div class="container">
+      <div class="footer-columns">
+        <div class="footer-col">
+          <a class="brand" href="${prefix}" style="margin-bottom:10px;">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span>${SITE.name}</span>
+          </a>
+          <p style="margin:8px 0 0;max-width:34ch;">
+            Free ${SITE.year} creator &amp; marketplace fee calculators. Runs 100% locally in your browser with zero tracking or sign-ups.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h3>Calculators</h3>
+          <ul>
+            <li><a href="${prefix}">Side-by-Side Comparison</a></li>
+            ${calcFooterLinks}
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>SEO Guides</h3>
+          <ul>
+            <li><a href="${prefix}blog/">All Guides &amp; Blog</a></li>
+            ${blogFooterLinks}
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company &amp; Legal</h3>
+          <ul>
+            ${legalFooterLinks}
+          </ul>
+        </div>
       </div>
-      <div class="footer-links">
-        <a href="${prefix}">Compare All</a>
-        ${footerLinks}
+      <div class="footer-bottom">
+        <span>&copy; ${SITE.year} ${SITE.name}. Independent fee estimation tools.</span>
+        <span>Not affiliated with TikTok, Whop, Skool, Patreon, Whatnot, or Vinted.</span>
       </div>
     </div>
   </footer>
@@ -492,7 +551,7 @@ function renderPlatformOutput(platform) {
     )
     .join('');
 
-  const legendColors = ['var(--green)', 'var(--primary)', 'var(--amber)', 'var(--rose)'];
+  const legendColors = ['#10b981', '#3b82f6', '#f59e0b', '#f43f5e'];
   const barSegIds = ['bar-net', 'bar-platform', 'bar-processing', 'bar-extra'];
 
   const legendHtml = legendLabels
@@ -534,6 +593,44 @@ function renderPlatformOutput(platform) {
       <button id="copy-link-btn" type="button" class="btn-secondary">Copy Share Link</button>
       <button id="reset-btn" type="button" class="btn-secondary">Reset</button>
     </div>`;
+}
+
+function renderPlatformCards(platforms, prefix) {
+  return platforms
+    .map(
+      (p) => `
+    <a class="platform-card" href="${prefix}${p.slug}/">
+      <div>
+        <div class="card-head-row">
+          <span class="platform-icon" aria-hidden="true">${escapeHtml(PLATFORM_MONOS[p.id] || 'CF')}</span>
+          <span class="tag">${escapeHtml(p.tag)}</span>
+        </div>
+        <h2>${escapeHtml(p.shortName)} Fee Calculator</h2>
+        <p>${escapeHtml(p.description)}</p>
+      </div>
+      <span class="platform-rate">${escapeHtml(p.rateHeadline)} →</span>
+    </a>`
+    )
+    .join('');
+}
+
+function renderBlogCards(posts, prefix) {
+  return posts
+    .map(
+      (b) => `
+    <a class="blog-card" href="${prefix}blog/${b.slug}/">
+      <div>
+        <div class="card-head-row">
+          <span class="tag">${escapeHtml(b.category)}</span>
+          <small style="color:var(--text-soft);font-weight:600;">${escapeHtml(b.readTime)}</small>
+        </div>
+        <h2>${escapeHtml(b.title)}</h2>
+        <p>${escapeHtml(b.excerpt)}</p>
+      </div>
+      <span class="platform-rate">Read Guide →</span>
+    </a>`
+    )
+    .join('');
 }
 
 function buildPlatformPage(platform, baseUrl) {
@@ -583,18 +680,10 @@ function buildPlatformPage(platform, baseUrl) {
     )
     .join('');
 
-  const otherToolsHtml = PLATFORMS.filter((p) => p.id !== platform.id)
-    .map(
-      (p) => `
-      <a class="platform-card" href="../${p.slug}/">
-        <div>
-          <h2>${escapeHtml(p.shortName)} <span class="tag">${escapeHtml(p.tag)}</span></h2>
-          <p>${escapeHtml(p.description)}</p>
-        </div>
-        <span class="platform-rate">${escapeHtml(p.rateHeadline)} →</span>
-      </a>`
-    )
-    .join('');
+  const otherToolsHtml = renderPlatformCards(
+    PLATFORMS.filter((p) => p.id !== platform.id),
+    prefix
+  );
 
   const bodyHtml = `
     <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -604,6 +693,7 @@ function buildPlatformPage(platform, baseUrl) {
     </nav>
 
     <section class="hero">
+      <span class="hero-eyebrow">${escapeHtml(platform.tag)} · ${SITE.year} Verified Rates</span>
       <h1>${escapeHtml(platform.h1)}</h1>
       <p>${escapeHtml(platform.subtitle)}</p>
       <div class="meta-pills">
@@ -614,7 +704,7 @@ function buildPlatformPage(platform, baseUrl) {
     <section class="calc-grid" aria-label="Interactive Fee Calculator">
       <div class="card">
         <div class="card-title">
-          <span>Inputs</span>
+          <span>Configure Inputs</span>
           <span class="tag">${escapeHtml(platform.shortName)} ${SITE.year}</span>
         </div>
         ${renderPlatformForm(platform)}
@@ -622,7 +712,7 @@ function buildPlatformPage(platform, baseUrl) {
 
       <div class="card">
         <div class="card-title">
-          <span>Fee Breakdown</span>
+          <span>Payout Breakdown</span>
           <span class="tag">Instant</span>
         </div>
         ${renderPlatformOutput(platform)}
@@ -680,16 +770,8 @@ function buildHubPage(baseUrl) {
     },
   ];
 
-  const cardsHtml = PLATFORMS.map(
-    (p) => `
-    <a class="platform-card" href="${p.slug}/">
-      <div>
-        <h2>${escapeHtml(p.shortName)} <span class="tag">${escapeHtml(p.tag)}</span></h2>
-        <p>${escapeHtml(p.description)}</p>
-      </div>
-      <span class="platform-rate">${escapeHtml(p.rateHeadline)} →</span>
-    </a>`
-  ).join('');
+  const cardsHtml = renderPlatformCards(PLATFORMS, './');
+  const blogCardsHtml = renderBlogCards(BLOG_POSTS, './');
 
   const faqHtml = hubFaqs
     .map(
@@ -703,6 +785,7 @@ function buildHubPage(baseUrl) {
 
   const bodyHtml = `
     <section class="hero">
+      <span class="hero-eyebrow">Updated for ${SITE.year} Platform Pricing</span>
       <h1>Creator &amp; Commerce Platform Fee Calculators (${SITE.year})</h1>
       <p>Instant, zero-signup profit &amp; fee calculators for TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted. Compare how much you actually keep side by side.</p>
       <div class="meta-pills">
@@ -714,7 +797,7 @@ function buildHubPage(baseUrl) {
 
     <section class="card" aria-label="Cross-platform fee comparison">
       <div class="card-title">
-        <span>Live Platform Comparison</span>
+        <span>Live Platform Comparison Matrix</span>
         <span class="tag">Side-by-Side</span>
       </div>
       <div class="presets">
@@ -722,7 +805,7 @@ function buildHubPage(baseUrl) {
         <button type="button" class="preset-btn" data-hub-price="49" data-hub-vol="30">$49 × 30 sales ($1,470/mo)</button>
         <button type="button" class="preset-btn" data-hub-price="99" data-hub-vol="50">$99 × 50 sales ($4,950/mo)</button>
       </div>
-      <div class="form-grid" style="margin-bottom:14px">
+      <div class="form-grid" style="margin-bottom:16px">
         <div class="field">
           <label for="hub-price">Price Per Sale / Membership</label>
           <div class="input-wrap">
@@ -752,8 +835,18 @@ function buildHubPage(baseUrl) {
     </section>
 
     <section class="content-section">
-      <h2>Choose a Dedicated Calculator</h2>
+      <div class="section-header">
+        <h2>Choose a Dedicated Calculator</h2>
+      </div>
       <div class="hub-cards">${cardsHtml}</div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header">
+        <h2>${SITE.year} Fee Breakdowns &amp; Guides</h2>
+        <a href="./blog/" class="platform-rate">View all articles →</a>
+      </div>
+      <div class="hub-cards">${blogCardsHtml}</div>
     </section>
 
     <section class="content-section">
@@ -792,6 +885,166 @@ function buildHubPage(baseUrl) {
   });
 }
 
+function buildBlogIndexPage(baseUrl) {
+  const prefix = '../';
+  const canonicalUrl = baseUrl ? `${baseUrl}/blog/` : '';
+  const cardsHtml = renderBlogCards(BLOG_POSTS, prefix);
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: baseUrl ? `${baseUrl}/` : '/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog & Fee Guides', item: canonicalUrl || '/blog/' },
+    ],
+  };
+
+  const bodyHtml = `
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">${SITE.name}</a>
+      <span>/</span>
+      <span>Blog</span>
+    </nav>
+
+    <section class="hero">
+      <span class="hero-eyebrow">${SITE.year} Creator &amp; Seller Playbooks</span>
+      <h1>Fee Guides &amp; Profit Math Blog</h1>
+      <p>Clear, data-backed comparisons of TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted pricing rules so you keep more of every sale.</p>
+    </section>
+
+    <section class="content-section">
+      <div class="hub-cards">${cardsHtml}</div>
+    </section>`;
+
+  return layout({
+    title: `Creator & Marketplace Fee Blog (${SITE.year}) | ${SITE.name}`,
+    description:
+      'In-depth 2027 guides comparing TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted fees, break-even math, and pricing strategies.',
+    pageId: 'blog',
+    prefix,
+    canonicalUrl,
+    jsonLdBlocks: [breadcrumbSchema],
+    bodyHtml,
+    activeSlug: 'blog',
+  });
+}
+
+function buildBlogPostPage(post, baseUrl) {
+  const prefix = '../../';
+  const canonicalUrl = baseUrl ? `${baseUrl}/blog/${post.slug}/` : '';
+
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    author: { '@type': 'Organization', name: SITE.name },
+    publisher: { '@type': 'Organization', name: SITE.name },
+    mainEntityOfPage: canonicalUrl || `/blog/${post.slug}/`,
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: baseUrl ? `${baseUrl}/` : '/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: baseUrl ? `${baseUrl}/blog/` : '/blog/' },
+      { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl || `/blog/${post.slug}/` },
+    ],
+  };
+
+  const relatedCards = renderBlogCards(
+    BLOG_POSTS.filter((b) => b.slug !== post.slug).slice(0, 3),
+    prefix
+  );
+
+  const bodyHtml = `
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../">${SITE.name}</a>
+      <span>/</span>
+      <a href="../">Blog</a>
+      <span>/</span>
+      <span>${escapeHtml(post.category)}</span>
+    </nav>
+
+    <section class="hero">
+      <span class="hero-eyebrow">${escapeHtml(post.category)} · ${escapeHtml(post.readTime)}</span>
+      <h1>${escapeHtml(post.title)}</h1>
+      <p>${escapeHtml(post.description)}</p>
+      <div class="meta-pills">
+        <span class="meta-pill">Updated ${escapeHtml(post.date)}</span>
+        <span class="meta-pill">${SITE.year} Fee Rules</span>
+      </div>
+    </section>
+
+    <article class="prose-card">
+      ${post.contentHtml}
+      <div class="actions-row" style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border);">
+        <a class="btn-primary" href="../../${post.relatedSlug}/">${escapeHtml(post.relatedLabel)} →</a>
+        <a class="btn-secondary" href="../../">Compare All Platforms</a>
+      </div>
+    </article>
+
+    <section class="content-section">
+      <h2>More ${SITE.year} Fee Guides</h2>
+      <div class="hub-cards">${relatedCards}</div>
+    </section>`;
+
+  return layout({
+    title: `${post.title} | ${SITE.name}`,
+    description: post.description,
+    pageId: 'blog-post',
+    prefix,
+    canonicalUrl,
+    jsonLdBlocks: [articleSchema, breadcrumbSchema],
+    bodyHtml,
+    activeSlug: 'blog',
+  });
+}
+
+function buildStaticPage(page, baseUrl) {
+  const prefix = '../';
+  const canonicalUrl = baseUrl ? `${baseUrl}/${page.slug}/` : '';
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: baseUrl ? `${baseUrl}/` : '/' },
+      { '@type': 'ListItem', position: 2, name: page.navLabel, item: canonicalUrl || `/${page.slug}/` },
+    ],
+  };
+
+  const bodyHtml = `
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">${SITE.name}</a>
+      <span>/</span>
+      <span>${escapeHtml(page.navLabel)}</span>
+    </nav>
+
+    <section class="hero">
+      <h1>${escapeHtml(page.h1)}</h1>
+      <p>${escapeHtml(page.subtitle)}</p>
+    </section>
+
+    <section class="content-section" style="margin-top:10px;">
+      ${page.bodyHtml}
+    </section>`;
+
+  return layout({
+    title: page.title,
+    description: page.description,
+    pageId: page.id,
+    prefix,
+    canonicalUrl,
+    jsonLdBlocks: [breadcrumbSchema],
+    bodyHtml,
+    activeSlug: page.slug,
+  });
+}
+
 function build404Page() {
   const links = PLATFORMS.map((p) => `<li><a href="./${p.slug}/">${escapeHtml(p.shortName)} Fee Calculator</a></li>`).join('');
   return layout({
@@ -804,24 +1057,30 @@ function build404Page() {
     bodyHtml: `
       <section class="hero">
         <h1>404 — Page Not Found</h1>
-        <p>Pick one of our 2027 platform fee calculators below:</p>
-        <ul>${links}</ul>
+        <p>Pick one of our ${SITE.year} platform fee calculators or guides below:</p>
+        <ul>${links}<li><a href="./blog/">Fee Guides &amp; Blog</a></li></ul>
       </section>`,
   });
 }
 
 function buildSitemap(baseUrl) {
   const today = new Date().toISOString().slice(0, 10);
-  const rootUrl = baseUrl || 'https://example.github.io/creator-fee-calc';
-  const urls = [`${rootUrl}/`, ...PLATFORMS.map((p) => `${rootUrl}/${p.slug}/`)];
+  const rootUrl = baseUrl || 'https://creatorfeecalc.pages.dev';
+  const entries = [
+    { loc: `${rootUrl}/`, priority: '1.0' },
+    ...PLATFORMS.map((p) => ({ loc: `${rootUrl}/${p.slug}/`, priority: '0.9' })),
+    { loc: `${rootUrl}/blog/`, priority: '0.8' },
+    ...BLOG_POSTS.map((b) => ({ loc: `${rootUrl}/blog/${b.slug}/`, priority: '0.8' })),
+    ...STATIC_PAGES.map((pg) => ({ loc: `${rootUrl}/${pg.slug}/`, priority: '0.5' })),
+  ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
+${entries
   .map(
-    (u, i) => `  <url>
-    <loc>${escapeHtml(u)}</loc>
+    (e) => `  <url>
+    <loc>${escapeHtml(e.loc)}</loc>
     <lastmod>${today}</lastmod>
-    <priority>${i === 0 ? '1.0' : '0.9'}</priority>
+    <priority>${e.priority}</priority>
   </url>`
   )
   .join('\n')}
@@ -830,7 +1089,7 @@ ${urls
 }
 
 function buildRobots(baseUrl) {
-  const rootUrl = baseUrl || 'https://example.github.io/creator-fee-calc';
+  const rootUrl = baseUrl || 'https://creatorfeecalc.pages.dev';
   return `User-agent: *
 Allow: /
 
@@ -866,7 +1125,24 @@ export function build() {
     fs.writeFileSync(path.join(dir, 'index.html'), buildPlatformPage(p, baseUrl), 'utf8');
   }
 
-  console.log(`Built ${PLATFORMS.length + 1} pages into ${DIST}${baseUrl ? ` (base: ${baseUrl})` : ''}`);
+  const blogDir = path.join(DIST, 'blog');
+  fs.mkdirSync(blogDir, { recursive: true });
+  fs.writeFileSync(path.join(blogDir, 'index.html'), buildBlogIndexPage(baseUrl), 'utf8');
+
+  for (const post of BLOG_POSTS) {
+    const postDir = path.join(blogDir, post.slug);
+    fs.mkdirSync(postDir, { recursive: true });
+    fs.writeFileSync(path.join(postDir, 'index.html'), buildBlogPostPage(post, baseUrl), 'utf8');
+  }
+
+  for (const pg of STATIC_PAGES) {
+    const pgDir = path.join(DIST, pg.slug);
+    fs.mkdirSync(pgDir, { recursive: true });
+    fs.writeFileSync(path.join(pgDir, 'index.html'), buildStaticPage(pg, baseUrl), 'utf8');
+  }
+
+  const totalPages = 1 + PLATFORMS.length + 1 + BLOG_POSTS.length + STATIC_PAGES.length;
+  console.log(`Built ${totalPages} pages into ${DIST}${baseUrl ? ` (base: ${baseUrl})` : ''}`);
 }
 
 build();

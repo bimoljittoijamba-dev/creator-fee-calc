@@ -1,0 +1,164 @@
+import { SITE } from './platforms.js';
+
+export const STATIC_PAGES = [
+  {
+    id: 'about',
+    slug: 'about',
+    navLabel: 'About',
+    title: `About Us | ${SITE.name}`,
+    description:
+      'Learn how CreatorFeeCalc builds accurate, privacy-first 2027 fee and profit calculators for modern creator and commerce platforms.',
+    h1: `About ${SITE.name}`,
+    subtitle: 'Transparent, browser-only fee math for creators, live sellers, and independent merchants.',
+    bodyHtml: `
+      <div class="prose-card">
+        <h2>Why We Built ${SITE.name}</h2>
+        <p>Modern creators and resellers don’t just sell on legacy marketplaces anymore. Platforms like <strong>TikTok Shop</strong>, <strong>Whop</strong>, <strong>Skool</strong>, <strong>Patreon</strong>, <strong>Whatnot</strong>, and <strong>Vinted</strong> each use different fee rules—split shipping bases, monthly plan break-evens, regional VAT commissions, and mobile app-store cuts.</p>
+        <p>${SITE.name} puts clean, instant, no-signup calculators in one place so you can check your real take-home profit in seconds before launching a product, setting an affiliate commission, or upgrading a community tier.</p>
+
+        <h2>How Our Calculators Work</h2>
+        <ul>
+          <li><strong>100% Browser-Side:</strong> Every calculation runs locally in JavaScript on your device. Your product costs, margins, and sales volumes are never uploaded to a server.</li>
+          <li><strong>Updated for ${SITE.year}:</strong> We track official platform pricing changes—including Patreon’s 10% Standard plan, Skool’s Hobby vs. Pro tiers, Whatnot’s \$1,500 commission cap and split processing base, and US vs. UK TikTok Shop rates.</li>
+          <li><strong>Zero Bloat:</strong> No forced accounts, no email gates, and shareable URL parameters so you can bookmark or send exact pricing scenarios to a partner or bookkeeper.</li>
+        </ul>
+
+        <div class="callout">
+          <strong>Spot a platform fee change?</strong> Reach out via our <a href="../contact/">Contact page</a> and we will verify and update the formula promptly.
+        </div>
+      </div>
+    `,
+  },
+  {
+    id: 'contact',
+    slug: 'contact',
+    navLabel: 'Contact',
+    title: `Contact Us | ${SITE.name}`,
+    description:
+      'Contact CreatorFeeCalc to report a 2027 platform fee update, suggest a new creator calculator, or ask a question.',
+    h1: 'Contact Us',
+    subtitle: 'Report a fee change, suggest a platform calculator, or send feedback.',
+    bodyHtml: `
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>Send a Message</span>
+            <span class="tag">Direct</span>
+          </div>
+          <p style="color:var(--text-muted);margin-top:0;font-size:0.92rem;">
+            Notice a fee update on TikTok Shop, Whop, Skool, Patreon, Whatnot, or Vinted? Fill out the note below to copy a formatted message or open your email app.
+          </p>
+          <form id="contact-form" class="form-grid">
+            <div class="field full">
+              <label for="ct-topic">Topic</label>
+              <select id="ct-topic" name="topic">
+                <option value="Fee Rate Update">Report a Platform Fee Change</option>
+                <option value="New Platform Request">Request a New Calculator</option>
+                <option value="Bug / Calculation Check">Bug or Formula Question</option>
+                <option value="General Inquiry">General / Partnership Inquiry</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="ct-platform">Platform (Optional)</label>
+              <input id="ct-platform" name="platform" type="text" placeholder="e.g., TikTok Shop, Whop, Skool...">
+            </div>
+            <div class="field full">
+              <label for="ct-message">Details</label>
+              <textarea id="ct-message" name="message" rows="5" placeholder="Share the fee rule, link to official docs, or feature idea..."></textarea>
+            </div>
+            <div class="field full">
+              <div class="actions-row" style="margin-top:4px;">
+                <button id="ct-email-btn" type="button" class="btn-primary">Open in Email App</button>
+                <button id="ct-copy-btn" type="button" class="btn-secondary">Copy Message</button>
+              </div>
+              <p id="ct-status" style="font-size:0.84rem;color:var(--green);margin:8px 0 0;min-height:1.2em;"></p>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Direct Channels</span>
+            <span class="tag">Support</span>
+          </div>
+          <div class="breakdown-list" style="border-top:0;padding-top:0;">
+            <div class="breakdown-row">
+              <span>Email</span>
+              <span class="val"><a href="mailto:hello@creatorfeecalc.pages.dev">hello@creatorfeecalc.pages.dev</a></span>
+            </div>
+            <div class="breakdown-row">
+              <span>GitHub Issues</span>
+              <span class="val"><a href="https://github.com/bimoljittoijamba-dev/creator-fee-calc/issues" target="_blank" rel="noopener">Open an Issue</a></span>
+            </div>
+            <div class="breakdown-row">
+              <span>Typical Response</span>
+              <span class="val">1–2 business days</span>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:16px;">
+            <strong>Tip for fee updates:</strong> Including a link to the platform’s official help center or pricing page helps us verify and ship updates the same week.
+          </div>
+        </div>
+      </div>
+    `,
+  },
+  {
+    id: 'privacy-policy',
+    slug: 'privacy-policy',
+    navLabel: 'Privacy Policy',
+    title: `Privacy Policy | ${SITE.name}`,
+    description:
+      'Privacy Policy for CreatorFeeCalc. Learn how client-side calculations, browser storage, and third-party hosting work.',
+    h1: 'Privacy Policy',
+    subtitle: 'Last updated: November 28, 2026',
+    bodyHtml: `
+      <div class="prose-card">
+        <h2>1. Zero Server-Side Collection of Your Numbers</h2>
+        <p>All fee, margin, and profit calculators on <strong>${SITE.name}</strong> execute exclusively inside your web browser. We do not collect, transmit, store, or sell the prices, product costs (COGS), member counts, or revenue figures you enter.</p>
+
+        <h2>2. Local Browser Storage &amp; URL Parameters</h2>
+        <ul>
+          <li><strong>Theme Preference:</strong> We store your Light/Dark mode choice in your browser’s <code>localStorage</code> under the key <code>cfc-theme</code> so the interface matches your preference on return visits.</li>
+          <li><strong>Shareable Links:</strong> When you click <em>Copy Share Link</em>, your current input numbers are appended to the page URL query string on your device so you can share or bookmark that calculation.</li>
+        </ul>
+
+        <h2>3. Hosting &amp; Standard Infrastructure Logs</h2>
+        <p>This static website is hosted on <strong>Cloudflare Pages</strong>. Like all standard web hosts, Cloudflare may process basic network request metadata (such as IP address, user agent, and requested path) transiently to deliver pages, mitigate DDoS attacks, and enforce security.</p>
+
+        <h2>4. Cookies &amp; Third-Party Services</h2>
+        <p>We do not set first-party tracking cookies. If advertising or analytics partners are added in the future, this Privacy Policy will be updated beforehand to list any cookies or consent options clearly.</p>
+
+        <h2>5. Contact</h2>
+        <p>If you have questions about this Privacy Policy, please reach out through our <a href="../contact/">Contact Us</a> page.</p>
+      </div>
+    `,
+  },
+  {
+    id: 'terms',
+    slug: 'terms',
+    navLabel: 'Terms of Use',
+    title: `Terms of Use | ${SITE.name}`,
+    description:
+      'Terms of Use and financial disclaimer for CreatorFeeCalc fee and profit calculators.',
+    h1: 'Terms of Use',
+    subtitle: 'Last updated: November 28, 2026',
+    bodyHtml: `
+      <div class="prose-card">
+        <h2>1. Informational Estimates Only</h2>
+        <p><strong>${SITE.name}</strong> provides fee, margin, and net-payout calculators for general informational and planning purposes only. It does not constitute financial, tax, accounting, or legal advice.</p>
+
+        <h2>2. Platform Fee Accuracy</h2>
+        <p>Third-party platforms—including TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted—frequently update category rates, promotional discounts, regional taxes, payment processing surcharges, and payout fees. Always verify your final fee schedule inside your official seller or creator dashboard before making binding pricing or tax decisions.</p>
+
+        <h2>3. No Affiliation</h2>
+        <p>${SITE.name} is an independent utility website and is not affiliated with, endorsed by, or sponsored by TikTok, ByteDance, Whop, Skool, Patreon, Whatnot, or Vinted. All trademarks belong to their respective owners.</p>
+
+        <h2>4. Limitation of Liability</h2>
+        <p>This service is provided "as is" without warranties of any kind. By using ${SITE.name}, you agree that we are not liable for any pricing errors, lost profits, or business decisions made using estimates from these tools.</p>
+
+        <h2>5. Changes to Terms</h2>
+        <p>We may update these Terms of Use periodically. Continued use of the site after changes are posted constitutes acceptance of the updated terms.</p>
+      </div>
+    `,
+  },
+];

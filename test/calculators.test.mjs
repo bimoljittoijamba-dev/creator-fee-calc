@@ -13,6 +13,8 @@ import {
   comparePlatforms,
 } from '../src/assets/calculators.js';
 import { PLATFORMS } from '../src/platforms.js';
+import { BLOG_POSTS } from '../src/blog.js';
+import { STATIC_PAGES } from '../src/pages.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -155,5 +157,21 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     assert.match(html, /SoftwareApplication/);
     assert.match(html, /FAQPage/);
     assert.ok(sitemap.includes(`/${p.slug}/`), `Sitemap missing ${p.slug}`);
+  }
+
+  assert.ok(fs.existsSync(path.join(distDir, 'blog', 'index.html')));
+  assert.ok(sitemap.includes('/blog/'));
+  for (const b of BLOG_POSTS) {
+    const postPath = path.join(distDir, 'blog', b.slug, 'index.html');
+    assert.ok(fs.existsSync(postPath), `Missing blog post ${postPath}`);
+    const html = fs.readFileSync(postPath, 'utf8');
+    assert.match(html, /"@type":"Article"/);
+    assert.ok(sitemap.includes(`/blog/${b.slug}/`), `Sitemap missing blog ${b.slug}`);
+  }
+
+  for (const pg of STATIC_PAGES) {
+    const pgPath = path.join(distDir, pg.slug, 'index.html');
+    assert.ok(fs.existsSync(pgPath), `Missing static page ${pgPath}`);
+    assert.ok(sitemap.includes(`/${pg.slug}/`), `Sitemap missing ${pg.slug}`);
   }
 });

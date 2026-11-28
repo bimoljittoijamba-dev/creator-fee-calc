@@ -467,11 +467,48 @@ function initVinted(form) {
   render();
 }
 
+function initContact() {
+  const form = document.getElementById('contact-form');
+  if (!form) return;
+  const emailBtn = document.getElementById('ct-email-btn');
+  const copyBtn = document.getElementById('ct-copy-btn');
+  const statusEl = document.getElementById('ct-status');
+
+  const buildText = () => {
+    const topic = form.elements.namedItem('topic')?.value || 'Inquiry';
+    const platform = form.elements.namedItem('platform')?.value?.trim() || 'N/A';
+    const message = form.elements.namedItem('message')?.value?.trim() || '';
+    return {
+      subject: `[CreatorFeeCalc] ${topic} (${platform})`,
+      body: `Topic: ${topic}\nPlatform: ${platform}\n\nDetails:\n${message}`,
+    };
+  };
+
+  emailBtn?.addEventListener('click', () => {
+    const { subject, body } = buildText();
+    window.location.href = `mailto:hello@creatorfeecalc.pages.dev?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    const { subject, body } = buildText();
+    try {
+      await navigator.clipboard.writeText(`${subject}\n\n${body}`);
+      if (statusEl) statusEl.textContent = 'Message copied to clipboard!';
+    } catch {
+      if (statusEl) statusEl.textContent = 'Unable to copy automatically — please copy from the box above.';
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   const page = document.body.dataset.page;
   if (page === 'hub') {
     initHub();
+    return;
+  }
+  if (page === 'contact') {
+    initContact();
     return;
   }
 
