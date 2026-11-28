@@ -125,8 +125,8 @@ export const STATIC_PAGES = [
         <h2>3. Hosting &amp; Standard Infrastructure Logs</h2>
         <p>This static website is hosted on <strong>Cloudflare Pages</strong>. Like all standard web hosts, Cloudflare may process basic network request metadata (such as IP address, user agent, and requested path) transiently to deliver pages, mitigate DDoS attacks, and enforce security.</p>
 
-        <h2>4. Cookies &amp; Third-Party Services</h2>
-        <p>We do not set first-party tracking cookies. If advertising or analytics partners are added in the future, this Privacy Policy will be updated beforehand to list any cookies or consent options clearly.</p>
+        <h2>4. Cookies &amp; Third-Party Advertising</h2>
+        <p>We do not set first-party tracking cookies. To keep all calculators free, we display non-intrusive native banner ads served by third-party advertising partners (such as Adsterra). These third-party ad networks may use standard cookies or browser/network signals to deliver and measure ads in accordance with their own privacy policies.</p>
 
         <h2>5. Contact</h2>
         <p>If you have questions about this Privacy Policy, please reach out through our <a href="../contact/">Contact Us</a> page.</p>

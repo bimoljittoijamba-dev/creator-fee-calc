@@ -995,3 +995,22 @@ details.faq-item p {
   gap: 10px;
   font-size: 0.82rem;
 }
+
+.ad-slot {
+  margin: 24px 0;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  min-height: 110px;
+}
+
+.ad-slot-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+  margin-bottom: 8px;
+}

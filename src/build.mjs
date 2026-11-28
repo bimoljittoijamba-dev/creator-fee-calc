@@ -72,6 +72,15 @@ function renderBrandWordmark() {
   return `<span class="brand-wordmark">CreatorFee<span class="brand-accent">Calc</span></span>`;
 }
 
+function renderAdSlot() {
+  return `
+    <aside class="ad-slot" aria-label="Sponsored">
+      <div class="ad-slot-label">Sponsored</div>
+      <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/1a50ad574c17d451d5e1de60aab313bd"></script>
+      <div id="container-1a50ad574c17d451d5e1de60aab313bd"></div>
+    </aside>`;
+}
+
 function parseArgs() {
   const args = process.argv.slice(2);
   let baseUrl = process.env.SITE_URL || process.env.CF_PAGES_URL || '';
@@ -954,6 +963,8 @@ function buildPlatformPage(platform, baseUrl) {
       </div>
     </section>
 
+    ${renderAdSlot()}
+
     <section class="content-section">
       <h2>${escapeHtml(platform.shortName)} ${SITE.year} Fee Formula</h2>
       <div class="table-wrap">
@@ -1068,6 +1079,8 @@ function buildHubPage(baseUrl) {
         </table>
       </div>
     </section>
+
+    ${renderAdSlot()}
 
     <section class="content-section">
       <div class="section-header">
@@ -1221,6 +1234,8 @@ function buildBlogPostPage(post, baseUrl) {
         <a class="btn-secondary" href="../../">Compare All Platforms</a>
       </div>
     </article>
+
+    ${renderAdSlot()}
 
     <section class="content-section">
       <h2>More ${SITE.year} Fee Guides</h2>

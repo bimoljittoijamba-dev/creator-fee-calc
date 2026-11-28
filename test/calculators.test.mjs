@@ -195,8 +195,12 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     assert.match(html, /application\/ld\+json/);
     assert.match(html, /SoftwareApplication/);
     assert.match(html, /FAQPage/);
+    assert.match(html, /container-1a50ad574c17d451d5e1de60aab313bd/);
     assert.ok(sitemap.includes(`/${p.slug}/`), `Sitemap missing ${p.slug}`);
   }
+
+  const hubHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+  assert.match(hubHtml, /container-1a50ad574c17d451d5e1de60aab313bd/);
 
   assert.ok(fs.existsSync(path.join(distDir, 'blog', 'index.html')));
   assert.ok(sitemap.includes('/blog/'));
@@ -205,12 +209,15 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     assert.ok(fs.existsSync(postPath), `Missing blog post ${postPath}`);
     const html = fs.readFileSync(postPath, 'utf8');
     assert.match(html, /"@type":"Article"/);
+    assert.match(html, /container-1a50ad574c17d451d5e1de60aab313bd/);
     assert.ok(sitemap.includes(`/blog/${b.slug}/`), `Sitemap missing blog ${b.slug}`);
   }
 
   for (const pg of STATIC_PAGES) {
     const pgPath = path.join(distDir, pg.slug, 'index.html');
     assert.ok(fs.existsSync(pgPath), `Missing static page ${pgPath}`);
+    const pgHtml = fs.readFileSync(pgPath, 'utf8');
+    assert.ok(!pgHtml.includes('container-1a50ad574c17d451d5e1de60aab313bd'), `Legal/static page ${pg.slug} should stay ad-free`);
     assert.ok(sitemap.includes(`/${pg.slug}/`), `Sitemap missing ${pg.slug}`);
   }
 });
