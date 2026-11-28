@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { SITE, PLATFORMS } from './platforms.js';
 import { BLOG_POSTS } from './blog.js';
@@ -52,6 +53,13 @@ function copyDir(src, dest) {
     else fs.copyFileSync(s, d);
   }
 }
+
+const ASSET_HASH = crypto
+  .createHash('sha1')
+  .update(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'styles.css')))
+  .update(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'app.js')))
+  .digest('hex')
+  .slice(0, 8);
 
 function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks, bodyHtml, activeSlug = '' }) {
   const navItems = [
@@ -114,7 +122,7 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <link rel="icon" type="image/svg+xml" href="${prefix}assets/favicon.svg">
-  <link rel="stylesheet" href="${prefix}assets/styles.css">
+  <link rel="stylesheet" href="${prefix}assets/styles.css?v=${ASSET_HASH}">
   ${schemas}
 </head>
 <body data-page="${escapeHtml(pageId)}">
@@ -181,7 +189,7 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
     </div>
   </footer>
 
-  <script type="module" src="${prefix}assets/app.js"></script>
+  <script type="module" src="${prefix}assets/app.js?v=${ASSET_HASH}"></script>
 </body>
 </html>
 `;
