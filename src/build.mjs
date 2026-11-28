@@ -9,7 +9,7 @@ const DIST = path.join(ROOT, 'dist');
 
 function parseArgs() {
   const args = process.argv.slice(2);
-  let baseUrl = process.env.SITE_URL || '';
+  let baseUrl = process.env.SITE_URL || process.env.CF_PAGES_URL || '';
   for (const arg of args) {
     if (arg.startsWith('--base-url=')) {
       baseUrl = arg.slice('--base-url='.length);
@@ -837,6 +837,16 @@ Sitemap: ${rootUrl}/sitemap.xml
 `;
 }
 
+function buildHeaders() {
+  return `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+`;
+}
+
 export function build() {
   const { baseUrl } = parseArgs();
   ensureCleanDir(DIST);
@@ -845,6 +855,7 @@ export function build() {
   fs.writeFileSync(path.join(DIST, 'index.html'), buildHubPage(baseUrl), 'utf8');
   fs.writeFileSync(path.join(DIST, '404.html'), build404Page(), 'utf8');
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
+  fs.writeFileSync(path.join(DIST, '_headers'), buildHeaders(), 'utf8');
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), buildSitemap(baseUrl), 'utf8');
   fs.writeFileSync(path.join(DIST, 'robots.txt'), buildRobots(baseUrl), 'utf8');
 

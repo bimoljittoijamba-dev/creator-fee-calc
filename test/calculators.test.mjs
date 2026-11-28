@@ -142,6 +142,7 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
   const distDir = path.join(ROOT, 'dist');
   assert.ok(fs.existsSync(path.join(distDir, 'index.html')));
   assert.ok(fs.existsSync(path.join(distDir, '.nojekyll')));
+  assert.ok(fs.existsSync(path.join(distDir, '_headers')));
   assert.ok(fs.existsSync(path.join(distDir, 'sitemap.xml')));
   assert.ok(fs.existsSync(path.join(distDir, 'robots.txt')));
 
