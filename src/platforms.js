@@ -245,4 +245,121 @@ export const PLATFORMS = [
       },
     ],
   },
+  {
+    id: 'ko-fi',
+    slug: 'ko-fi-fee-calculator',
+    shortName: 'Ko-fi',
+    tag: 'Tips & Digital Shop',
+    rateHeadline: '0% tips / 5% shop + Stripe/PayPal',
+    title: 'Ko-fi Fee & Gold Break-Even Calculator (2027)',
+    description:
+      'Calculate Ko-fi fees in 2027 across 0% tips, 5% shop/membership fees, Ko-fi Gold ($12/mo), and Stripe/PayPal processing fees.',
+    h1: 'Ko-fi Fee & Gold Break-Even Calculator (2027)',
+    subtitle:
+      'See how much you keep from Ko-fi donations, digital shop sales, and memberships after Stripe/PayPal processing—and when Ko-fi Gold ($12/mo) pays for itself.',
+    pills: ['0% Tips (Non-Contributor)', '5% Shop vs. $12 Gold', '$240/mo Break-Even'],
+    presets: [
+      { label: '$5 Coffee Tip × 40', values: { amount: 5, monthlyCount: 40, saleType: 'tips', plan: 'free' } },
+      { label: '$25 Digital Pack × 20', values: { amount: 25, monthlyCount: 20, saleType: 'shop', plan: 'free' } },
+      { label: '$15 Membership × 35', values: { amount: 15, monthlyCount: 35, saleType: 'shop', plan: 'gold' } },
+    ],
+    formulaRows: [
+      ['One-Time Tips / Donations (Free)', '0% Ko-fi platform fee (turn off "Contributor Mode" in settings to keep 0%)'],
+      ['Shop, Memberships & Commissions (Free)', '5% Ko-fi platform fee per sale'],
+      ['Ko-fi Gold ($12/month)', '0% Ko-fi fee on shop, memberships, and commissions (breaks even at $240/mo)'],
+      ['Stripe / PayPal Processing', 'Standard ~2.9% + $0.30 per transaction (paid directly to processor)'],
+    ],
+    faqs: [
+      {
+        q: 'Does Ko-fi really take 0% in 2027?',
+        a: 'Ko-fi takes 0% on one-time tips/donations (make sure "Contributor Mode" is toggled off in Payment Settings, as new accounts can default to 5%). For shop sales, memberships, and commissions, the free plan charges 5% unless you upgrade to Ko-fi Gold ($12/mo).',
+      },
+      {
+        q: 'When is Ko-fi Gold ($12/month) worth it?',
+        a: 'Once your monthly shop, commission, or membership sales exceed $240/month, saving the 5% fee ($12+) pays for the $12/month Ko-fi Gold subscription.',
+      },
+      {
+        q: 'Does Ko-fi still charge Stripe or PayPal fees?',
+        a: 'Yes. Payments settle directly into your Stripe or PayPal account, so standard card/PayPal processing (~2.9% + $0.30) still applies to every transaction.',
+      },
+    ],
+  },
+  {
+    id: 'gumroad',
+    slug: 'gumroad-fee-calculator',
+    shortName: 'Gumroad',
+    tag: 'Digital Products',
+    rateHeadline: '10%+$0.50 direct / 30% Discover',
+    title: 'Gumroad Fee & Net Payout Calculator (2027)',
+    description:
+      'Free 2027 Gumroad fee calculator. Compare Direct sales (10% + $0.50 + card processing), $20k+ volume discount (5% + $0.50), and Gumroad Discover (30% flat).',
+    h1: 'Gumroad Fee & Payout Calculator (2027)',
+    subtitle:
+      'Calculate your exact Gumroad take-home on Direct links (10% + $0.50 plus Stripe/PayPal processing), $20k+ monthly tier (5% + $0.50), Discover (30% flat), or Mobile App sales (40%).',
+    pills: ['10% + $0.50 Direct', '30% Discover (All-In)', '$20k/mo 5% Tier'],
+    presets: [
+      { label: '$29 Notion Template (Direct)', values: { price: 29, monthlySales: 35, channel: 'direct' } },
+      { label: '$49 E-Book (Discover 30%)', values: { price: 49, monthlySales: 20, channel: 'discover' } },
+      { label: '$99 Course ($20k+ Tier)', values: { price: 99, monthlySales: 250, channel: 'direct_20k' } },
+    ],
+    formulaRows: [
+      ['Direct Sale (Own Traffic)', '10% + $0.50 Gumroad fee + separate payment processing (~2.9% + $0.30)'],
+      ['High-Volume Tier ($20,000+/mo)', '5% + $0.50 Gumroad fee + separate payment processing (~2.9% + $0.30)'],
+      ['Gumroad Discover Marketplace', '30% flat fee (payment processing included)'],
+      ['iOS / Android Mobile App Sale', '40% flat fee (app store + processing included)'],
+    ],
+    faqs: [
+      {
+        q: 'Does Gumroad charge payment processing on top of 10% + $0.50?',
+        a: 'Yes. On Direct sales, Gumroad charges 10% + $0.50 plus separate Stripe/PayPal processing (typically ~2.9% + $0.30), bringing total fees on a $29 product to roughly $4.54 (~15.7%).',
+      },
+      {
+        q: 'What is included in Gumroad’s 30% Discover fee?',
+        a: 'When a buyer finds your product through Gumroad Discover recommendations, Gumroad charges a flat 30% cut with payment processing already included (no extra 2.9% + $0.30 added).',
+      },
+      {
+        q: 'Does Gumroad handle global VAT and sales tax?',
+        a: 'Yes. Gumroad acts as the Merchant of Record, automatically collecting and remitting VAT/GST/sales tax worldwide.',
+      },
+    ],
+  },
+  {
+    id: 'depop',
+    slug: 'depop-fee-calculator',
+    shortName: 'Depop',
+    tag: 'Vintage & Streetwear',
+    rateHeadline: '0% US/UK selling + 3.3%+$0.45',
+    title: 'Depop Seller Fee & Profit Calculator (2027 US & UK)',
+    description:
+      'Free 2027 Depop seller fee calculator. Computes 0% US/UK selling fee, Depop Payments processing (3.3% + $0.45 US / 2.9% + £0.30 UK) on total order, and 12% Boosted fees.',
+    h1: 'Depop Seller Fee & Profit Calculator (2027)',
+    subtitle:
+      'Calculate your exact Depop payout in the US and UK after 0% selling fees, Depop Payments processing on item + shipping + tax, optional 12% Boosted Listing fees, and COGS.',
+    pills: ['0% US & UK Selling Fee', '3.3%+$0.45 US / 2.9%+£0.30 UK', '12% Boosted Toggle'],
+    presets: [
+      { label: '$35 Vintage Tee (US)', values: { itemPrice: 35, region: 'us', buyerShipping: 5.5, salesTax: 2.8, boosted: false, cogs: 10 } },
+      { label: '$60 Boosted Jacket (US)', values: { itemPrice: 60, region: 'us', buyerShipping: 8, salesTax: 4.8, boosted: true, cogs: 20 } },
+      { label: '£45 Streetwear (UK)', values: { itemPrice: 45, region: 'uk', buyerShipping: 3.99, salesTax: 0, boosted: false, cogs: 15 } },
+    ],
+    formulaRows: [
+      ['US & UK Selling Commission', '0% commission on standard listings (10% in regions outside US/UK/AU)'],
+      ['US Depop Payments Processing', '3.3% + $0.45 on total transaction (Item Price + Shipping + Sales Tax)'],
+      ['UK Depop Payments Processing', '2.9% + £0.30 on total transaction (Item Price + Shipping + Tax)'],
+      ['Boosted Listings (Optional)', '12% of item sale price when sold via a boosted interaction'],
+    ],
+    faqs: [
+      {
+        q: 'How much are Depop seller fees in 2027?',
+        a: 'Depop charges 0% selling commission in the US and UK, but every sale pays Depop Payments processing on the total order (item + shipping + tax): 3.3% + $0.45 in the US, or 2.9% + £0.30 in the UK.',
+      },
+      {
+        q: 'How much does Depop charge for Boosted Listings?',
+        a: 'If an item sells through a Boosted Listing, Depop charges a 12% boosting fee on the item’s sale price (up from the older 8% rate).',
+      },
+      {
+        q: 'Why is Depop processing slightly higher than 3.3% of my item price?',
+        a: 'Depop Payments calculates 3.3% + $0.45 (US) on the entire buyer checkout amount—including shipping and sales tax—then deducts that fee from your payout.',
+      },
+    ],
+  },
 ];

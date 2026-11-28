@@ -10,14 +10,67 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 
-const PLATFORM_MONOS = {
-  'tiktok-shop': 'TT',
-  whop: 'WH',
-  skool: 'SK',
-  patreon: 'PT',
-  whatnot: 'WN',
-  vinted: 'VN',
+const PLATFORM_ICONS = {
+  'tiktok-shop': {
+    bg: 'rgba(244, 63, 94, 0.12)',
+    fg: '#e11d48',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+  },
+  whop: {
+    bg: 'rgba(249, 115, 22, 0.13)',
+    fg: '#ea580c',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  },
+  skool: {
+    bg: 'rgba(234, 179, 8, 0.14)',
+    fg: '#ca8a04',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  },
+  patreon: {
+    bg: 'rgba(239, 68, 68, 0.12)',
+    fg: '#dc2626',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  },
+  whatnot: {
+    bg: 'rgba(139, 92, 246, 0.13)',
+    fg: '#7c3aed',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>',
+  },
+  vinted: {
+    bg: 'rgba(20, 184, 166, 0.13)',
+    fg: '#0d9488',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>',
+  },
+  'ko-fi': {
+    bg: 'rgba(14, 165, 233, 0.13)',
+    fg: '#0284c7',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg>',
+  },
+  gumroad: {
+    bg: 'rgba(236, 72, 153, 0.13)',
+    fg: '#db2777',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="M8 12h8M12 8v8"/></svg>',
+  },
+  depop: {
+    bg: 'rgba(220, 38, 38, 0.12)',
+    fg: '#b91c1c',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>',
+  },
 };
+
+function renderBrandMark() {
+  return `<span class="brand-mark" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+      <path d="M16 42L27 22L36 33L48 16" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="48" cy="16" r="5" fill="#34D399"/>
+      <path d="M14 50H50" stroke="#94A3B8" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </span>`;
+}
+
+function renderBrandWordmark() {
+  return `<span class="brand-wordmark">CreatorFee<span class="brand-accent">Calc</span></span>`;
+}
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -129,10 +182,8 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="${prefix}">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <span>${SITE.name}</span>
+        ${renderBrandMark()}
+        ${renderBrandWordmark()}
         <span class="brand-badge">${SITE.year}</span>
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
@@ -152,10 +203,8 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
       <div class="footer-columns">
         <div class="footer-col">
           <a class="brand" href="${prefix}" style="margin-bottom:10px;">
-            <span class="brand-mark" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            </span>
-            <span>${SITE.name}</span>
+            ${renderBrandMark()}
+            ${renderBrandWordmark()}
           </a>
           <p style="margin:8px 0 0;max-width:34ch;">
             Free ${SITE.year} creator &amp; marketplace fee calculators. Runs 100% locally in your browser with zero tracking or sign-ups.
@@ -480,6 +529,148 @@ function renderPlatformForm(platform) {
             </div>
           </div>
         </form>`;
+
+    case 'ko-fi':
+      return `
+        ${renderPresets(platform.presets)}
+        <form id="calc-form" class="form-grid">
+          <div class="field">
+            <label for="kf-amount">Tip / Product / Tier Amount</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="kf-amount" name="amount" type="number" step="0.5" min="0" value="25" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="kf-count">Monthly Payments</label>
+            <input id="kf-count" name="monthlyCount" type="number" step="1" min="0" value="20">
+          </div>
+          <div class="field">
+            <label for="kf-type">Income Type</label>
+            <select id="kf-type" name="saleType">
+              <option value="shop" selected>Shop / Membership / Commission (5% Free)</option>
+              <option value="tips">One-Time Tips / Donations (0% Free)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kf-plan">Ko-fi Plan</label>
+            <select id="kf-plan" name="plan">
+              <option value="free" selected>Free Plan ($0/mo)</option>
+              <option value="gold">Ko-fi Gold ($12/mo — 0% Shop Fee)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kf-proc-pct">Stripe / PayPal Rate %</label>
+            <div class="input-wrap">
+              <input id="kf-proc-pct" name="procPct" type="number" step="0.1" min="0" max="50" value="2.9" class="has-suffix">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="kf-proc-fix">Processor Fixed Fee</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="kf-proc-fix" name="procFixed" type="number" step="0.05" min="0" value="0.30" class="has-prefix">
+            </div>
+          </div>
+          <label class="toggle-row full">
+            <input type="checkbox" name="contributorMode">
+            <span>"Contributor Mode" Enabled (adds 5% fee on tips if not turned off)</span>
+          </label>
+        </form>`;
+
+    case 'gumroad':
+      return `
+        ${renderPresets(platform.presets)}
+        <form id="calc-form" class="form-grid">
+          <div class="field">
+            <label for="gm-price">Product Price</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="gm-price" name="price" type="number" step="0.5" min="0" value="29" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="gm-sales">Monthly Sales</label>
+            <input id="gm-sales" name="monthlySales" type="number" step="1" min="0" value="35">
+          </div>
+          <div class="field full">
+            <label for="gm-channel">Sales Channel</label>
+            <select id="gm-channel" name="channel">
+              <option value="direct" selected>Direct Link (10% + $0.50 + Processing)</option>
+              <option value="direct_20k">Direct $20k+/mo Tier (5% + $0.50 + Processing)</option>
+              <option value="discover">Gumroad Discover Marketplace (30% All-In)</option>
+              <option value="mobile_app">Mobile App Purchase (40% All-In)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gm-proc-pct">Processing Rate % <small>Direct only</small></label>
+            <div class="input-wrap">
+              <input id="gm-proc-pct" name="procPct" type="number" step="0.1" min="0" max="50" value="2.9" class="has-suffix">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gm-proc-fix">Processing Fixed Fee</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="gm-proc-fix" name="procFixed" type="number" step="0.05" min="0" value="0.30" class="has-prefix">
+            </div>
+          </div>
+        </form>`;
+
+    case 'depop':
+      return `
+        ${renderPresets(platform.presets)}
+        <form id="calc-form" class="form-grid">
+          <div class="field">
+            <label for="dp-region">Region</label>
+            <select id="dp-region" name="region">
+              <option value="us" selected>United States (0% fee + 3.3% + $0.45)</option>
+              <option value="uk">United Kingdom (0% fee + 2.9% + £0.30)</option>
+              <option value="other">Other Regions (10% fee + 2.9% + $0.30)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dp-price">Item Sale Price</label>
+            <div class="input-wrap">
+              <span class="input-prefix" data-curr>$</span>
+              <input id="dp-price" name="itemPrice" type="number" step="0.5" min="0" value="35" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="dp-ship">Buyer Shipping Cost</label>
+            <div class="input-wrap">
+              <span class="input-prefix" data-curr>$</span>
+              <input id="dp-ship" name="buyerShipping" type="number" step="0.1" min="0" value="5.50" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="dp-tax">Sales Tax Collected</label>
+            <div class="input-wrap">
+              <span class="input-prefix" data-curr>$</span>
+              <input id="dp-tax" name="salesTax" type="number" step="0.1" min="0" value="2.80" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="dp-cogs">Item Cost (COGS)</label>
+            <div class="input-wrap">
+              <span class="input-prefix" data-curr>$</span>
+              <input id="dp-cogs" name="cogs" type="number" step="0.5" min="0" value="10" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="dp-extra">Seller Shipping / Supplies</label>
+            <div class="input-wrap">
+              <span class="input-prefix" data-curr>$</span>
+              <input id="dp-extra" name="sellerShipping" type="number" step="0.1" min="0" value="0" class="has-prefix">
+            </div>
+          </div>
+          <label class="toggle-row full">
+            <input type="checkbox" name="boosted">
+            <span>Sold via Boosted Listing (+12% fee on item price)</span>
+          </label>
+        </form>`;
   }
 }
 
@@ -529,6 +720,29 @@ function renderPlatformOutput(platform) {
       ['Est. Buyer Protection Fee', 'out-buyer-fee', ''],
       ['Est. Buyer Checkout Total', 'out-buyer-total', ''],
     ],
+    'ko-fi': [
+      ['Gross Monthly Volume', 'out-gross', ''],
+      ['Ko-fi Platform Fee (0% / 5%)', 'out-kofi-fee', 'val-fee'],
+      ['Stripe / PayPal Processing', 'out-proc-fee', 'val-fee'],
+      ['Ko-fi Gold Subscription', 'out-gold-sub', 'val-fee'],
+      ['Net Monthly Take-Home', 'out-net', 'val-net', true],
+    ],
+    gumroad: [
+      ['Gross Monthly Sales', 'out-gross', ''],
+      ['Total Fee Per Sale', 'out-per-sale-fee', 'val-fee'],
+      ['Gumroad Platform Fees', 'out-gumroad-monthly', 'val-fee'],
+      ['Payment Processing Fees', 'out-proc-monthly', 'val-fee'],
+      ['Net Monthly Take-Home', 'out-net', 'val-net', true],
+    ],
+    depop: [
+      ['Item Sale Price', 'out-item-price', ''],
+      ['Total Order Value (with Ship + Tax)', 'out-order-total', ''],
+      ['Depop Selling Commission', 'out-selling-fee', 'val-fee'],
+      ['Boosted Listing Fee (12%)', 'out-boosted-fee', 'val-fee'],
+      ['Depop Payments Processing', 'out-processing', 'val-fee'],
+      ['Payout Before COGS', 'out-payout', ''],
+      ['Final Net Profit', 'out-net', 'val-net', true],
+    ],
   };
 
   const legendLabels = {
@@ -538,6 +752,9 @@ function renderPlatformOutput(platform) {
     patreon: ['Net Take-Home', 'Platform Fee', 'Processing', 'FX Fee'],
     whatnot: ['Net Profit', 'Commission', 'Processing', 'COGS / Pack'],
     vinted: ['Net Profit', '', 'Bumps', 'COGS / Pack'],
+    'ko-fi': ['Net Take-Home', 'Ko-fi / Gold', 'Processing', ''],
+    gumroad: ['Net Take-Home', 'Gumroad Fee', 'Processing', ''],
+    depop: ['Net Profit', 'Commission / Boost', 'Processing', 'COGS / Pack'],
   }[platform.id];
 
   const kpiTitles = {
@@ -547,6 +764,9 @@ function renderPlatformOutput(platform) {
     patreon: 'Estimated Monthly Take-Home',
     whatnot: 'Net Profit Per Sale',
     vinted: 'Seller Net Profit',
+    'ko-fi': 'Net Monthly Take-Home',
+    gumroad: 'Net Monthly Take-Home',
+    depop: 'Net Profit Per Sale',
   };
 
   const rowsHtml = rowsById[platform.id]
@@ -575,6 +795,8 @@ function renderPlatformOutput(platform) {
       ? '<div id="skool-callout" class="callout"></div>'
       : platform.id === 'patreon'
       ? '<div id="patreon-callout" class="callout"></div>'
+      : platform.id === 'ko-fi'
+      ? '<div id="kofi-callout" class="callout"></div>'
       : '';
 
   return `
@@ -605,20 +827,25 @@ function renderPlatformOutput(platform) {
 
 function renderPlatformCards(platforms, prefix) {
   return platforms
-    .map(
-      (p) => `
+    .map((p) => {
+      const icon = PLATFORM_ICONS[p.id] || {
+        bg: 'var(--primary-soft)',
+        fg: 'var(--primary)',
+        svg: 'CF',
+      };
+      return `
     <a class="platform-card" href="${prefix}${p.slug}/">
       <div>
         <div class="card-head-row">
-          <span class="platform-icon" aria-hidden="true">${escapeHtml(PLATFORM_MONOS[p.id] || 'CF')}</span>
+          <span class="platform-icon" style="--icon-bg:${icon.bg};--icon-fg:${icon.fg}" aria-hidden="true">${icon.svg}</span>
           <span class="tag">${escapeHtml(p.tag)}</span>
         </div>
         <h2>${escapeHtml(p.shortName)} Fee Calculator</h2>
         <p>${escapeHtml(p.description)}</p>
       </div>
       <span class="platform-rate">${escapeHtml(p.rateHeadline)} →</span>
-    </a>`
-    )
+    </a>`;
+    })
     .join('');
 }
 
@@ -795,9 +1022,9 @@ function buildHubPage(baseUrl) {
     <section class="hero">
       <span class="hero-eyebrow">Updated for ${SITE.year} Platform Pricing</span>
       <h1>Creator &amp; Commerce Platform Fee Calculators (${SITE.year})</h1>
-      <p>Instant, zero-signup profit &amp; fee calculators for TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted. Compare how much you actually keep side by side.</p>
+      <p>Instant, zero-signup profit &amp; fee calculators for TikTok Shop, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, and Depop. Compare how much you actually keep side by side.</p>
       <div class="meta-pills">
-        <span class="meta-pill">6 Dedicated Calculators</span>
+        <span class="meta-pill">9 Dedicated Calculators</span>
         <span class="meta-pill">${SITE.year} Updated Fee Rules</span>
         <span class="meta-pill">100% Browser-Only</span>
       </div>

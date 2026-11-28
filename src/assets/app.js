@@ -5,6 +5,9 @@ import {
   calculatePatreon,
   calculateWhatnot,
   calculateVinted,
+  calculateKofi,
+  calculateGumroad,
+  calculateDepop,
   comparePlatforms,
 } from './calculators.js';
 
@@ -467,6 +470,123 @@ function initVinted(form) {
   render();
 }
 
+function initKofi(form) {
+  let last = null;
+  const render = () => {
+    last = calculateKofi(getFormValues(form));
+    const kpiEl = document.getElementById('kpi-main');
+    setText('kpi-main', fmt(last.netMonthly));
+    kpiEl?.classList.toggle('negative', last.netMonthly < 0);
+    setText('kpi-sub', `${fmt(last.netPerSale)} net per transaction · ${pct(last.effectiveFeePct)} total effective fee`);
+
+    setText('out-gross', fmt(last.grossMonthly));
+    setText('out-kofi-fee', `-${fmt(last.kofiMonthly)}`);
+    setText('out-proc-fee', `-${fmt(last.procMonthly)}`);
+    setText('out-gold-sub', `-${fmt(last.goldSub)}`);
+    setText('out-net', fmt(last.netMonthly));
+
+    const callout = document.getElementById('kofi-callout');
+    if (callout) {
+      const vals = getFormValues(form);
+      if (vals.saleType === 'tips') {
+        callout.className = vals.contributorMode ? 'callout warn' : 'callout good';
+        callout.textContent = vals.contributorMode
+          ? 'Contributor Mode takes 5% on tips. Turn it off in Ko-fi Payment Settings to pay 0% Ko-fi fee on tips.'
+          : 'Tips pay 0% Ko-fi platform fee (as long as Contributor Mode is off)—you only pay Stripe/PayPal processing.';
+      } else if (last.goldMonthlySavings > 0) {
+        callout.className = 'callout good';
+        callout.textContent = `Ko-fi Gold ($12/mo) saves you ${fmt(last.goldMonthlySavings)}/month at this volume (break-even is $240/mo in shop/membership sales).`;
+      } else {
+        callout.className = 'callout';
+        callout.textContent = `Free Plan (5% fee) saves you ${fmt(Math.abs(last.goldMonthlySavings))}/month right now. Upgrade to Gold ($12/mo) once shop/membership sales pass $240/mo.`;
+      }
+    }
+
+    setBar([
+      { id: 'bar-net', value: last.netMonthly },
+      { id: 'bar-platform', value: last.kofiMonthly + last.goldSub },
+      { id: 'bar-processing', value: last.procMonthly },
+    ]);
+  };
+
+  initPresets(form);
+  form.addEventListener('input', render);
+  bindActions(form, () =>
+    `Ko-fi Summary: Gross ${fmt(last.grossMonthly)} | Ko-fi Fee -${fmt(last.kofiMonthly)} | Processing -${fmt(last.procMonthly)} | Gold Sub -${fmt(last.goldSub)} | Net ${fmt(last.netMonthly)}`
+  );
+  render();
+}
+
+function initGumroad(form) {
+  let last = null;
+  const render = () => {
+    last = calculateGumroad(getFormValues(form));
+    const kpiEl = document.getElementById('kpi-main');
+    setText('kpi-main', fmt(last.netMonthly));
+    kpiEl?.classList.toggle('negative', last.netMonthly < 0);
+    setText('kpi-sub', `${fmt(last.netPerSale)} net per sale · ${pct(last.effectiveFeePct)} total fee`);
+
+    setText('out-gross', fmt(last.grossMonthly));
+    setText('out-per-sale-fee', `-${fmt(last.totalFeePerSale)}`);
+    setText('out-gumroad-monthly', `-${fmt(last.gumroadMonthly)}`);
+    setText('out-proc-monthly', `-${fmt(last.procMonthly)}`);
+    setText('out-net', fmt(last.netMonthly));
+
+    setBar([
+      { id: 'bar-net', value: last.netMonthly },
+      { id: 'bar-platform', value: last.gumroadMonthly },
+      { id: 'bar-processing', value: last.procMonthly },
+    ]);
+  };
+
+  initPresets(form);
+  form.addEventListener('input', render);
+  bindActions(form, () =>
+    `Gumroad Summary: Gross ${fmt(last.grossMonthly)} | Gumroad -${fmt(last.gumroadMonthly)} | Processing -${fmt(last.procMonthly)} | Net ${fmt(last.netMonthly)} (${pct(last.effectiveFeePct)})`
+  );
+  render();
+}
+
+function initDepop(form) {
+  let last = null;
+  const render = () => {
+    last = calculateDepop(getFormValues(form));
+    const c = last.currency;
+    document.querySelectorAll('[data-curr]').forEach((el) => (el.textContent = c));
+
+    const kpiEl = document.getElementById('kpi-main');
+    setText('kpi-main', fmt(last.netProfit, c));
+    kpiEl?.classList.toggle('negative', last.netProfit < 0);
+    setText('kpi-sub', `Payout before COGS: ${fmt(last.payoutBeforeCogs, c)} · ${pct(last.effectiveFeePct)} effective fees on item price`);
+
+    setText('out-item-price', fmt(last.itemPrice, c));
+    setText('out-order-total', fmt(last.totalTx, c));
+    setText('out-selling-fee', `-${fmt(last.sellingFee, c)}`);
+    setText('out-boosted-fee', `-${fmt(last.boostedFee, c)}`);
+    setText('out-processing', `-${fmt(last.processingFee, c)}`);
+    setText('out-payout', fmt(last.payoutBeforeCogs, c));
+    setText('out-net', fmt(last.netProfit, c));
+
+    const vals = getFormValues(form);
+    setBar([
+      { id: 'bar-net', value: last.netProfit },
+      { id: 'bar-platform', value: last.sellingFee + last.boostedFee },
+      { id: 'bar-processing', value: last.processingFee },
+      { id: 'bar-extra', value: vals.cogs + vals.sellerShipping },
+    ]);
+  };
+
+  initPresets(form, (v) => {
+    const c = v.region === 'uk' ? '£' : '$';
+    document.querySelectorAll('[data-curr]').forEach((el) => (el.textContent = c));
+  });
+  form.addEventListener('input', render);
+  bindActions(form, () =>
+    `Depop Summary (${last.currency}): Item ${fmt(last.itemPrice, last.currency)} | Selling -${fmt(last.sellingFee, last.currency)} | Boosted -${fmt(last.boostedFee, last.currency)} | Processing -${fmt(last.processingFee, last.currency)} | Net ${fmt(last.netProfit, last.currency)}`
+  );
+  render();
+}
+
 function initContact() {
   const form = document.getElementById('contact-form');
   if (!form) return;
@@ -523,6 +643,9 @@ document.addEventListener('DOMContentLoaded', () => {
     patreon: initPatreon,
     whatnot: initWhatnot,
     vinted: initVinted,
+    'ko-fi': initKofi,
+    gumroad: initGumroad,
+    depop: initDepop,
   };
   handlers[page]?.(form);
 });

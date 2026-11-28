@@ -263,6 +263,148 @@ export function calculateVinted(input = {}) {
   };
 }
 
+export function calculateKofi(input = {}) {
+  const amount = num(input.amount);
+  const monthlyCount = Math.round(num(input.monthlyCount));
+  const saleType = ['tips', 'shop'].includes(input.saleType) ? input.saleType : 'shop';
+  const plan = ['free', 'gold'].includes(input.plan) ? input.plan : 'free';
+  const contributorMode = Boolean(input.contributorMode);
+  const procPct = Math.min(num(input.procPct ?? 2.9), 50);
+  const procFixed = num(input.procFixed ?? 0.3);
+
+  let kofiRate = 0;
+  if (saleType === 'tips') {
+    kofiRate = contributorMode ? 0.05 : 0;
+  } else {
+    kofiRate = plan === 'gold' ? 0 : 0.05;
+  }
+
+  const kofiFeePerSale = amount * kofiRate;
+  const procFeePerSale = amount > 0 ? amount * (procPct / 100) + procFixed : 0;
+  const perSaleFee = kofiFeePerSale + procFeePerSale;
+  const netPerSale = amount - perSaleFee;
+
+  const grossMonthly = amount * monthlyCount;
+  const kofiMonthly = kofiFeePerSale * monthlyCount;
+  const procMonthly = procFeePerSale * monthlyCount;
+  const goldSub = plan === 'gold' ? 12 : 0;
+
+  const freeKofiRate = saleType === 'tips' ? (contributorMode ? 0.05 : 0) : 0.05;
+  const freeTotalCost = grossMonthly * freeKofiRate + procMonthly;
+  const goldTotalCost = 12 + (saleType === 'tips' && contributorMode ? grossMonthly * 0.05 : 0) + procMonthly;
+  const goldMonthlySavings = freeTotalCost - goldTotalCost;
+
+  const totalCostMonthly = kofiMonthly + procMonthly + goldSub;
+  const netMonthly = grossMonthly - totalCostMonthly;
+  const effectiveFeePct = grossMonthly > 0 ? (totalCostMonthly / grossMonthly) * 100 : 0;
+
+  return {
+    currency: '$',
+    amount: round2(amount),
+    monthlyCount,
+    kofiFeePerSale: round2(kofiFeePerSale),
+    procFeePerSale: round2(procFeePerSale),
+    netPerSale: round2(netPerSale),
+    grossMonthly: round2(grossMonthly),
+    kofiMonthly: round2(kofiMonthly),
+    procMonthly: round2(procMonthly),
+    goldSub: round2(goldSub),
+    netMonthly: round2(netMonthly),
+    goldMonthlySavings: round2(goldMonthlySavings),
+    recommendedPlan: goldMonthlySavings > 0 ? 'gold' : 'free',
+    effectiveFeePct: round2(effectiveFeePct),
+  };
+}
+
+export function calculateGumroad(input = {}) {
+  const price = num(input.price);
+  const monthlySales = Math.round(num(input.monthlySales));
+  const channel = ['direct', 'direct_20k', 'discover', 'mobile_app'].includes(input.channel)
+    ? input.channel
+    : 'direct';
+  const procPct = Math.min(num(input.procPct ?? 2.9), 50);
+  const procFixed = num(input.procFixed ?? 0.3);
+
+  let gumroadFeePerSale = 0;
+  let procFeePerSale = 0;
+  if (price > 0) {
+    if (channel === 'discover') {
+      gumroadFeePerSale = price * 0.3;
+    } else if (channel === 'mobile_app') {
+      gumroadFeePerSale = price * 0.4;
+    } else if (channel === 'direct_20k') {
+      gumroadFeePerSale = price * 0.05 + 0.5;
+      procFeePerSale = price * (procPct / 100) + procFixed;
+    } else {
+      gumroadFeePerSale = price * 0.1 + 0.5;
+      procFeePerSale = price * (procPct / 100) + procFixed;
+    }
+  }
+
+  const totalFeePerSale = gumroadFeePerSale + procFeePerSale;
+  const netPerSale = price - totalFeePerSale;
+  const grossMonthly = price * monthlySales;
+  const gumroadMonthly = gumroadFeePerSale * monthlySales;
+  const procMonthly = procFeePerSale * monthlySales;
+  const netMonthly = netPerSale * monthlySales;
+  const effectiveFeePct = price > 0 ? (totalFeePerSale / price) * 100 : 0;
+
+  return {
+    currency: '$',
+    price: round2(price),
+    monthlySales,
+    gumroadFeePerSale: round2(gumroadFeePerSale),
+    procFeePerSale: round2(procFeePerSale),
+    totalFeePerSale: round2(totalFeePerSale),
+    netPerSale: round2(netPerSale),
+    grossMonthly: round2(grossMonthly),
+    gumroadMonthly: round2(gumroadMonthly),
+    procMonthly: round2(procMonthly),
+    netMonthly: round2(netMonthly),
+    effectiveFeePct: round2(effectiveFeePct),
+  };
+}
+
+export function calculateDepop(input = {}) {
+  const itemPrice = num(input.itemPrice);
+  const region = ['us', 'uk', 'other'].includes(input.region) ? input.region : 'us';
+  const buyerShipping = num(input.buyerShipping);
+  const salesTax = num(input.salesTax);
+  const boosted = Boolean(input.boosted);
+  const cogs = num(input.cogs);
+  const sellerShipping = num(input.sellerShipping);
+
+  const currency = region === 'uk' ? '£' : '$';
+  const sellingFee = region === 'other' ? itemPrice * 0.1 : 0;
+  const boostedFee = boosted ? itemPrice * 0.12 : 0;
+
+  const totalTx = itemPrice + buyerShipping + salesTax;
+  let processingFee = 0;
+  if (totalTx > 0) {
+    processingFee = region === 'uk' ? totalTx * 0.029 + 0.3 : region === 'us' ? totalTx * 0.033 + 0.45 : totalTx * 0.029 + 0.3;
+  }
+
+  const totalFees = sellingFee + boostedFee + processingFee;
+  const payoutBeforeCogs = itemPrice - totalFees;
+  const netProfit = payoutBeforeCogs - cogs - sellerShipping;
+  const effectiveFeePct = itemPrice > 0 ? (totalFees / itemPrice) * 100 : 0;
+  const marginPct = itemPrice > 0 ? (netProfit / itemPrice) * 100 : 0;
+
+  return {
+    currency,
+    itemPrice: round2(itemPrice),
+    totalTx: round2(totalTx),
+    sellingFee: round2(sellingFee),
+    boostedFee: round2(boostedFee),
+    processingFee: round2(processingFee),
+    totalFees: round2(totalFees),
+    payoutBeforeCogs: round2(payoutBeforeCogs),
+    netProfit: round2(netProfit),
+    effectiveFeePct: round2(effectiveFeePct),
+    marginPct: round2(marginPct),
+  };
+}
+
 export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
   const price = num(salePrice);
   const count = Math.round(num(monthlyVolume));
@@ -275,6 +417,9 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
   const patreon = calculatePatreon({ pledgePrice: price, patrons: count, planRatePct: 10, paymentMethod: 'us_card' });
   const whatnot = calculateWhatnot({ itemPrice: price, buyerShipping: 5, salesTax: 0, commissionPct: 8 });
   const vinted = calculateVinted({ listingPrice: price, region: 'us' });
+  const kofiShop = calculateKofi({ amount: price, monthlyCount: count, saleType: 'shop', plan: 'free' });
+  const gumroadDirect = calculateGumroad({ price, monthlySales: count, channel: 'direct' });
+  const depopUs = calculateDepop({ itemPrice: price, region: 'us', buyerShipping: 5, salesTax: 0 });
 
   return [
     {
@@ -296,6 +441,15 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       ruleSummary: '$0/mo + 2.7% + $0.30 per sale',
     },
     {
+      name: 'Depop US (Unboosted)',
+      slug: 'depop-fee-calculator/',
+      feePerSale: depopUs.totalFees,
+      netPerSale: depopUs.payoutBeforeCogs,
+      monthlyNet: round2(depopUs.payoutBeforeCogs * count),
+      effectiveFeePct: depopUs.effectiveFeePct,
+      ruleSummary: '0% selling fee + 3.3% + $0.45 processing',
+    },
+    {
       name: 'TikTok Shop US (No Affiliate)',
       slug: 'tiktok-shop-fee-calculator/',
       feePerSale: ttNoAff.totalFees,
@@ -303,6 +457,15 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       monthlyNet: round2((price - ttNoAff.totalFees) * count),
       effectiveFeePct: ttNoAff.effectiveFeePct,
       ruleSummary: '6% referral fee (excludes optional creator affiliate)',
+    },
+    {
+      name: 'Ko-fi Shop (Free Plan)',
+      slug: 'ko-fi-fee-calculator/',
+      feePerSale: round2(kofiShop.kofiFeePerSale + kofiShop.procFeePerSale),
+      netPerSale: kofiShop.netPerSale,
+      monthlyNet: kofiShop.netMonthly,
+      effectiveFeePct: kofiShop.effectiveFeePct,
+      ruleSummary: '5% shop fee + 2.9% + $0.30 Stripe/PayPal',
     },
     {
       name: 'Skool Pro ($99/mo)',
@@ -339,6 +502,15 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       monthlyNet: patreon.netMonthly,
       effectiveFeePct: patreon.effectiveFeePct,
       ruleSummary: '10% platform + 2.9% + $0.30 processing',
+    },
+    {
+      name: 'Gumroad Direct (10% + $0.50)',
+      slug: 'gumroad-fee-calculator/',
+      feePerSale: gumroadDirect.totalFeePerSale,
+      netPerSale: gumroadDirect.netPerSale,
+      monthlyNet: gumroadDirect.netMonthly,
+      effectiveFeePct: gumroadDirect.effectiveFeePct,
+      ruleSummary: '10% + $0.50 + 2.9% + $0.30 processing',
     },
   ].sort((a, b) => b.monthlyNet - a.monthlyNet);
 }

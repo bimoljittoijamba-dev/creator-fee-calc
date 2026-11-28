@@ -168,4 +168,92 @@ export const BLOG_POSTS = [
       </div>
     `,
   },
+  {
+    slug: 'gumroad-vs-whop-vs-ko-fi-fees',
+    title: 'Gumroad vs. Whop vs. Ko-fi in 2027: Digital Product Fee Breakdown & Net Payouts',
+    description:
+      'Compare 2027 fees for selling digital products on Gumroad (10% + $0.50 + processing), Whop (2.7% + $0.30), and Ko-fi (5% or $12/mo Gold).',
+    date: '2026-11-28',
+    readTime: '5 min read',
+    category: 'Digital Products',
+    relatedSlug: 'gumroad-fee-calculator',
+    relatedLabel: 'Open Gumroad Fee Calculator',
+    excerpt:
+      'Selling a $29 template or e-book? See the exact dollar difference per 100 sales between Gumroad, Whop, and Ko-fi.',
+    contentHtml: `
+      <p>Creators selling Notion templates, presets, LUTs, code, or e-books in 2027 usually start on <strong>Gumroad</strong>, <strong>Ko-fi</strong>, or <strong>Whop</strong>. Even though all three have \$0 monthly starter plans, their per-sale cuts differ dramatically.</p>
+
+      <h2>Side-by-Side Digital Product Fee Comparison (2027)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Platform</th><th>Platform Fee</th><th>Processing Fee</th><th>Net on \$29 Sale</th><th>Net on 100 Sales (\$2,900)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Whop (US Card)</strong></td><td>\$0</td><td>2.7% + \$0.30</td><td><strong>\$27.92</strong></td><td><strong>\$2,791.70</strong></td></tr>
+            <tr><td><strong>Ko-fi Gold (\$12/mo)</strong></td><td>0% (\$12/mo flat)</td><td>2.9% + \$0.30</td><td><strong>\$27.86</strong> (excl. \$12)</td><td><strong>\$2,773.90</strong></td></tr>
+            <tr><td><strong>Ko-fi Free Shop</strong></td><td>5%</td><td>2.9% + \$0.30</td><td>\$26.41</td><td>\$2,640.90</td></tr>
+            <tr><td><strong>Gumroad Direct</strong></td><td>10% + \$0.50</td><td>2.9% + \$0.30</td><td>\$24.46</td><td>\$2,445.90</td></tr>
+            <tr><td><strong>Gumroad Discover</strong></td><td>30% flat</td><td>Included</td><td>\$20.30</td><td>\$2,030.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>When Gumroad’s Higher Fee Still Makes Sense</h2>
+      <p>Gumroad acts as a full <strong>Merchant of Record</strong>—meaning it calculates, collects, and remits global VAT/GST/sales tax automatically—and its <strong>30% Discover</strong> marketplace brings organic buyers you didn't pay ads to reach. If you bring 100% of your own audience via YouTube or X, however, <a href="../../whop-fee-calculator/">Whop</a> or <a href="../../ko-fi-fee-calculator/">Ko-fi Gold</a> saves over <strong>\$320–\$345 per \$2,900 sold</strong>.</p>
+    `,
+  },
+  {
+    slug: 'depop-vs-vinted-seller-fees-2027',
+    title: 'Depop vs. Vinted Seller Fees in 2027 (US & UK): 0% Selling Fee vs. Payment Processing Math',
+    description:
+      'Both Depop and Vinted advertise 0% selling fees in the US and UK—but Depop deducts 3.3% + $0.45 processing and 12% Boosted fees. Compare both.',
+    date: '2026-11-28',
+    readTime: '4 min read',
+    category: 'Resale & Vintage',
+    relatedSlug: 'depop-fee-calculator',
+    relatedLabel: 'Open Depop Fee Calculator',
+    excerpt:
+      'Why "0% selling fee" on Depop still costs ~4.5%–6% on US orders—and how 12% Boosted Listings change your margin.',
+    contentHtml: `
+      <p>Both <strong>Depop</strong> and <strong>Vinted</strong> removed standard seller commissions in the US and UK, shifting marketplace fees onto buyers. Still, your actual take-home payout on a \$40 vintage piece is not identical across the two apps.</p>
+
+      <h2>What Actually Gets Deducted on a \$40 Sale (\$6 Shipping + \$3.20 Tax)</h2>
+      <ul>
+        <li><strong>Vinted (Unbumped):</strong> 0% seller fee and \$0 payment processing → you keep <strong>\$40.00</strong> before item cost.</li>
+        <li><strong>Depop US (Unboosted):</strong> 0% commission, <em>plus</em> <strong>3.3% + \$0.45</strong> Depop Payments processing on the \$49.20 total order = <strong>-\$2.07</strong> → you keep <strong>\$37.93</strong>.</li>
+        <li><strong>Depop US (Boosted 12%):</strong> Adds <strong>12% of item price (-\$4.80)</strong> on top of processing → total fees <strong>-\$6.87</strong> → you keep <strong>\$33.13</strong>.</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Watch the 12% Boosted Rate:</strong> Depop’s Boosted Listing fee is <strong>12%</strong> on the sale price (up from 8% previously). Only boost high-margin vintage pieces where \$4–\$8 of extra fee still leaves a healthy profit.
+      </div>
+    `,
+  },
+  {
+    slug: 'ko-fi-free-vs-gold-vs-patreon',
+    title: 'Ko-fi vs. Patreon in 2027: When Ko-fi’s 0% Donation Fee Beats Patreon’s 10% Cut',
+    description:
+      'Compare Ko-fi Free (0% tips / 5% shop), Ko-fi Gold ($12/mo), and Patreon Standard (10% + 2.9% + $0.30) to see where creators save thousands.',
+    date: '2026-11-28',
+    readTime: '4 min read',
+    category: 'Memberships',
+    relatedSlug: 'ko-fi-fee-calculator',
+    relatedLabel: 'Check Ko-fi Gold Break-Even',
+    excerpt:
+      'How a $12/month Ko-fi Gold upgrade replaces a 10% Patreon platform fee—and saves $1,000+ a year once you cross $240/month.',
+    contentHtml: `
+      <p>For artists, podcasters, open-source maintainers, and YouTubers, <strong>Ko-fi</strong> is often the quietest fee-saver in the creator economy. While Patreon takes a flat <strong>10% platform fee</strong> on its Standard plan, Ko-fi charges <strong>0% on one-time tips</strong> and caps its commercial fee at <strong>\$12/month</strong> via Ko-fi Gold.</p>
+
+      <h2>The Break-Even Numbers</h2>
+      <ul>
+        <li><strong>Ko-fi Free vs. Ko-fi Gold:</strong> Free charges 5% on shop/memberships; Gold costs \$12/mo with 0% Ko-fi fee. Break-even = <strong>\$240/month</strong> (<code>\$12 ÷ 0.05</code>).</li>
+        <li><strong>Ko-fi Gold vs. Patreon 10%:</strong> On \$1,000/month of memberships, Patreon charges \$100 in platform fees alone (plus processing), while Ko-fi Gold charges just <strong>\$12 flat</strong> (plus processing)—saving you <strong>\$88/month (\$1,056/year)</strong>.</li>
+      </ul>
+
+      <div class="callout good">
+        <strong>Settings Check:</strong> On a free Ko-fi account, check <em>Settings → Payment Settings</em> and make sure <strong>Contributor Mode</strong> is turned <strong>Off</strong>—otherwise Ko-fi takes 5% even on tips.
+      </div>
+    `,
+  },
 ];

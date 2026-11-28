@@ -10,6 +10,9 @@ import {
   calculatePatreon,
   calculateWhatnot,
   calculateVinted,
+  calculateKofi,
+  calculateGumroad,
+  calculateDepop,
   comparePlatforms,
 } from '../src/assets/calculators.js';
 import { PLATFORMS } from '../src/platforms.js';
@@ -132,9 +135,45 @@ test('Vinted 0% seller fee and buyer checkout total', () => {
   assert.equal(res.buyerTotalCheckout, 46);
 });
 
-test('comparePlatforms returns all 7 rows sorted by monthlyNet desc', () => {
+test('Ko-fi 0% tips, 5% shop, and $12 Gold break-even', () => {
+  const tips = calculateKofi({ amount: 10, monthlyCount: 10, saleType: 'tips', plan: 'free' });
+  assert.equal(tips.kofiMonthly, 0);
+  assert.equal(tips.procMonthly, 5.9);
+  assert.equal(tips.netMonthly, 94.1);
+
+  const gold = calculateKofi({ amount: 25, monthlyCount: 20, saleType: 'shop', plan: 'gold' }); // $500/mo
+  assert.equal(gold.recommendedPlan, 'gold');
+  assert.equal(gold.kofiMonthly, 0);
+  assert.equal(gold.goldSub, 12);
+  assert.equal(gold.goldMonthlySavings, 13); // $25 saved - $12 sub
+});
+
+test('Gumroad Direct 10%+$0.50 + processing vs Discover 30% flat', () => {
+  const direct = calculateGumroad({ price: 100, monthlySales: 1, channel: 'direct' });
+  assert.equal(direct.gumroadFeePerSale, 10.5);
+  assert.equal(direct.procFeePerSale, 3.2);
+  assert.equal(direct.netPerSale, 86.3);
+
+  const discover = calculateGumroad({ price: 100, monthlySales: 1, channel: 'discover' });
+  assert.equal(discover.gumroadFeePerSale, 30);
+  assert.equal(discover.procFeePerSale, 0);
+  assert.equal(discover.netPerSale, 70);
+});
+
+test('Depop US 0% selling + 3.3%+$0.45 processing and 12% Boosted', () => {
+  const unboosted = calculateDepop({ itemPrice: 100, region: 'us', buyerShipping: 0, salesTax: 0, boosted: false, cogs: 40 });
+  assert.equal(unboosted.sellingFee, 0);
+  assert.equal(unboosted.processingFee, 3.75);
+  assert.equal(unboosted.netProfit, 56.25);
+
+  const boosted = calculateDepop({ itemPrice: 100, region: 'us', buyerShipping: 0, salesTax: 0, boosted: true, cogs: 40 });
+  assert.equal(boosted.boostedFee, 12);
+  assert.equal(boosted.netProfit, 44.25);
+});
+
+test('comparePlatforms returns all 10 rows sorted by monthlyNet desc', () => {
   const rows = comparePlatforms(49, 30);
-  assert.equal(rows.length, 7);
+  assert.equal(rows.length, 10);
   for (let i = 1; i < rows.length; i++) {
     assert.ok(rows[i - 1].monthlyNet >= rows[i].monthlyNet);
   }

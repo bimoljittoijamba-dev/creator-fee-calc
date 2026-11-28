@@ -152,14 +152,28 @@ code {
 }
 
 .brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--primary), var(--primary-2));
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  background: linear-gradient(145deg, #0b132b 0%, #172554 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  letter-spacing: -0.03em;
+}
+
+.brand-accent {
+  background: linear-gradient(135deg, var(--primary), #10b981);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .brand-badge {
@@ -737,15 +751,16 @@ textarea:focus {
 }
 
 .platform-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   display: grid;
   place-items: center;
   font-weight: 800;
   font-size: 0.9rem;
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--icon-bg, var(--primary-soft));
+  color: var(--icon-fg, var(--primary));
+  border: 1px solid color-mix(in srgb, var(--icon-fg, var(--primary)) 18%, transparent);
 }
 
 .platform-card h2,
