@@ -891,6 +891,15 @@ function initContact() {
   const copyBtn = document.getElementById('ct-copy-btn');
   const statusEl = document.getElementById('ct-status');
 
+  const topicSelect = form.elements.namedItem('topic');
+  if (location.hash === '#sponsor' && topicSelect) {
+    topicSelect.value = 'Sponsorship Inquiry';
+    const messageField = form.elements.namedItem('message');
+    if (messageField && !messageField.value) {
+      messageField.placeholder = 'Which calculator would you like to sponsor, and for which month?';
+    }
+  }
+
   const buildText = () => {
     const topic = form.elements.namedItem('topic')?.value || 'Inquiry';
     const platform = form.elements.namedItem('platform')?.value?.trim() || 'N/A';

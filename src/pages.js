@@ -40,7 +40,7 @@ export const STATIC_PAGES = [
     subtitle: 'Report a fee change, suggest a platform calculator, or send feedback.',
     bodyHtml: `
       <div class="calc-grid">
-        <div class="card">
+        <div class="card" id="sponsor">
           <div class="card-title">
             <span>Send a Message</span>
             <span class="tag">Direct</span>
@@ -55,7 +55,8 @@ export const STATIC_PAGES = [
                 <option value="Fee Rate Update">Report a Platform Fee Change</option>
                 <option value="New Platform Request">Request a New Calculator</option>
                 <option value="Bug / Calculation Check">Bug or Formula Question</option>
-                <option value="General Inquiry">General / Partnership Inquiry</option>
+                <option value="Sponsorship Inquiry">Sponsorship Inquiry</option>
+                <option value="General Inquiry">General Inquiry</option>
               </select>
             </div>
             <div class="field full">
@@ -84,7 +85,7 @@ export const STATIC_PAGES = [
           <div class="breakdown-list" style="border-top:0;padding-top:0;">
             <div class="breakdown-row">
               <span>Email</span>
-              <span class="val"><a href="mailto:hello@creatorfeecalc.pages.dev">hello@creatorfeecalc.pages.dev</a></span>
+              <span class="val"><a href="mailto:${SITE.contactEmail}">${SITE.contactEmail}</a></span>
             </div>
             <div class="breakdown-row">
               <span>GitHub Issues</span>
@@ -99,6 +100,52 @@ export const STATIC_PAGES = [
             <strong>Tip for fee updates:</strong> Including a link to the platform’s official help center or pricing page helps us verify and ship updates the same week.
           </div>
         </div>
+      </div>
+    `,
+  },
+  {
+    id: 'support',
+    slug: 'support',
+    navLabel: 'Support',
+    title: `Support ${SITE.name} | ${SITE.name}`,
+    description:
+      'Support CreatorFeeCalc via PayPal or sponsor a calculator, and keep the fee tools free, browser-only and independent.',
+    h1: `Support ${SITE.name}`,
+    subtitle: 'Keep the calculators free, fast and independent.',
+    bodyHtml: `
+      <div class="support-grid">
+        <article class="card support-card support-card-primary">
+          <div class="card-title">
+            <span>Sponsor a calculator</span>
+            <span class="tag">${SITE.sponsorRate}</span>
+          </div>
+          <p>One clearly labeled sponsor card on one calculator page, seen by people actively checking fees before they price a product. 30-day minimum.</p>
+          <ul class="support-list">
+            <li>One calculator, one sponsor — no stacked sponsor cards.</li>
+            <li>Sponsor copy is a short text link; fee rates, rankings and results stay independent.</li>
+            <li>No gambling, crypto, VPN or adult-category sponsors.</li>
+          </ul>
+          <div class="actions-row">
+            <a class="btn-primary" href="../contact/#sponsor">Email a sponsorship inquiry</a>
+            <a class="btn-secondary" href="../">Browse the calculators</a>
+          </div>
+        </article>
+
+        <article class="card support-card">
+          <div class="card-title">
+            <span>One-time support</span>
+            <span class="tag">PayPal</span>
+          </div>
+          <p>If a calculator saved you time, you can send a one-time tip through PayPal.me. The payment is handled by PayPal; CreatorFeeCalc never receives your card details.</p>
+          <div class="actions-row">
+            <a class="btn-primary" href="${SITE.supportUrl}" target="_blank" rel="noopener">Support via PayPal ↗</a>
+            <a class="btn-secondary" href="../contact/">Report a fee</a>
+          </div>
+          <p class="support-fineprint">Prefer not to pay? Share a calculator or link a guide — both help just as much.</p>
+        </article>
+      </div>
+      <div class="callout good support-disclosure" id="sponsor-disclosure">
+        <strong>Sponsorship disclosure:</strong> sponsor placements are clearly labeled and never change a fee rate, comparison rank, or calculated result. Sponsorship is not endorsement by the platforms we cover.
       </div>
     `,
   },
@@ -128,6 +175,7 @@ export const STATIC_PAGES = [
 
         <h2>4. Cookies &amp; Third-Party Advertising</h2>
         <p>We do not set first-party tracking cookies. To keep all calculators free, we display non-intrusive native banner ads served by third-party advertising partners (such as Adsterra). These third-party ad networks may use standard cookies or browser/network signals to deliver and measure ads in accordance with their own privacy policies.</p>
+        <p>Clearly labeled sponsor cards and support links may also appear. Sponsors never change fee rates, rankings, or calculated results, and sponsor placements do not add tracking by us. One-time support through PayPal.me is processed by PayPal; we do not receive your payment card details.</p>
 
         <h2>5. Contact</h2>
         <p>If you have questions about this Privacy Policy, please reach out through our <a href="../contact/">Contact Us</a> page.</p>
@@ -152,7 +200,7 @@ export const STATIC_PAGES = [
         <p>Third-party platforms—including TikTok Shop, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, Depop, Stripe, PayPal, Etsy, and eBay—frequently update category rates, promotional discounts, regional taxes, payment processing surcharges, and payout fees. Always verify your final fee schedule inside your official seller or creator dashboard before making binding pricing or tax decisions.</p>
 
         <h2>3. No Affiliation</h2>
-        <p>${SITE.name} is an independent utility website and is not affiliated with, endorsed by, or sponsored by TikTok, ByteDance, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, Depop, Stripe, PayPal, Etsy, or eBay. All trademarks belong to their respective owners.</p>
+        <p>${SITE.name} is an independent utility website and is not affiliated with, endorsed by, or sponsored by TikTok, ByteDance, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, Depop, Stripe, PayPal, Etsy, or eBay. All trademarks belong to their respective owners. Paid sponsor placements are separate from these platforms and are not endorsement by them or by us of a sponsor’s claims.</p>
 
         <h2>4. Limitation of Liability</h2>
         <p>This service is provided "as is" without warranties of any kind. By using ${SITE.name}, you agree that we are not liable for any pricing errors, lost profits, or business decisions made using estimates from these tools.</p>

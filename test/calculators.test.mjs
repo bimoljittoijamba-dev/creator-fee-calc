@@ -357,7 +357,19 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     assert.ok(sitemap.includes(`/${pg.slug}/`), `Sitemap missing ${pg.slug}`);
   }
 
+  const supportHtml = fs.readFileSync(path.join(distDir, 'support', 'index.html'), 'utf8');
+  assert.ok(supportHtml.includes('Sponsor a calculator'));
+  assert.ok(supportHtml.includes('../contact/#sponsor'));
+  assert.ok(supportHtml.includes('No gambling, crypto, VPN or adult-category sponsors'));
+  assert.ok(supportHtml.includes('href="https://paypal.me/creatorfeecalc"'));
+
+  const contactHtml = fs.readFileSync(path.join(distDir, 'contact', 'index.html'), 'utf8');
+  assert.ok(contactHtml.includes('id="sponsor"'));
+  assert.ok(contactHtml.includes('value="Sponsorship Inquiry"'));
+
   const hub = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+  assert.ok(hub.includes('Support the site'));
+  assert.ok(hub.includes('>Support</a>'));
   assert.ok(hub.includes('viewport-fit=cover'));
   assert.ok(hub.includes('Skip to content'));
   assert.ok(hub.includes('Compare what you keep'));

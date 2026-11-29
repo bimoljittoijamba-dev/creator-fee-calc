@@ -274,6 +274,7 @@ function layout({
         </details>
         <a href="${prefix}blog/"${activeSlug === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
         <a href="${prefix}about/"${activeSlug === 'about' ? ' aria-current="page"' : ''}>About</a>
+        <a href="${prefix}support/"${activeSlug === 'support' ? ' aria-current="page"' : ''}>Support</a>
       </nav>
       <button id="theme-toggle" class="theme-btn" type="button">Dark mode</button>
     </div>
@@ -311,7 +312,7 @@ function layout({
           <div><ul>${legalFooterLinks}</ul></div>
         </details>
       </div>
-      <p class="footer-note">Calculations run in your browser. Nothing you enter is sent to a server. Found a wrong fee? <a href="${prefix}contact/">Tell us</a>.</p>
+      <p class="footer-note">Calculations run in your browser. Nothing you enter is sent to a server. Found a wrong fee? <a href="${prefix}contact/">Tell us</a>. Want to keep it free? <a href="${prefix}support/">Support the site</a>.</p>
       <div class="footer-bottom">
         <span>&copy; ${SITE.name}. Independent fee estimation tools.</span>
         <span>Not affiliated with TikTok, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, Depop, Stripe, PayPal, Etsy or eBay.</span>

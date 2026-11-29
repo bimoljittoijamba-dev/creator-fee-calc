@@ -9,6 +9,9 @@ export const SITE = {
   defaultDescription:
     'Free 2027 fee and profit calculators for TikTok Shop, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad and Depop. Compare what you keep, side by side.',
   ogImage: 'https://creatorfeecalc.pages.dev/assets/og-image.png',
+  contactEmail: 'hello@creatorfeecalc.pages.dev',
+  supportUrl: 'https://paypal.me/creatorfeecalc',
+  sponsorRate: '$15/month',
   noChangesNote: `No 2027 changes announced yet (checked ${LAST_CHECKED}).`,
   browserNote: 'Calculations run in your browser. Nothing you enter is sent to a server. Found a wrong fee? Tell us.',
 };
