@@ -912,7 +912,7 @@ function initContact() {
 
   emailBtn?.addEventListener('click', () => {
     const { subject, body } = buildText();
-    window.location.href = `mailto:hello@creatorfeecalc.pages.dev?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:bimoljittoijamba@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 
   copyBtn?.addEventListener('click', async () => {

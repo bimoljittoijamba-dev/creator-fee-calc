@@ -366,6 +366,7 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
   const contactHtml = fs.readFileSync(path.join(distDir, 'contact', 'index.html'), 'utf8');
   assert.ok(contactHtml.includes('id="sponsor"'));
   assert.ok(contactHtml.includes('value="Sponsorship Inquiry"'));
+  assert.ok(contactHtml.includes('mailto:hello@creatorfeecalc.pages.dev'));
 
   const hub = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
   assert.ok(hub.includes('Support the site'));
@@ -386,5 +387,7 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
 
   const appJsText = fs.readFileSync(path.join(distDir, 'assets', 'app.js'), 'utf8');
   assert.ok(appJsText.includes('readHashParams'));
+  assert.ok(appJsText.includes('mailto:bimoljittoijamba@gmail.com'));
+  assert.ok(!appJsText.includes('mailto:hello@creatorfeecalc.pages.dev'));
   assert.ok(!appJsText.includes('window.location.search'));
 });
