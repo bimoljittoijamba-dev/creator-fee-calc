@@ -368,6 +368,11 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
   assert.ok(contactHtml.includes('value="Sponsorship Inquiry"'));
   assert.ok(contactHtml.includes('mailto:hello@creatorfeecalc.pages.dev'));
 
+  const privacyHtml = fs.readFileSync(path.join(distDir, 'privacy-policy', 'index.html'), 'utf8');
+  assert.ok(privacyHtml.includes(SITE.gaMeasurementId));
+  assert.ok(privacyHtml.includes('Optional Google Analytics'));
+  assert.ok(privacyHtml.includes('cfc-ga-consent'));
+
   const hub = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
   assert.ok(hub.includes('Support the site'));
   assert.ok(hub.includes('>Support</a>'));
@@ -380,6 +385,10 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
   assert.ok(hub.includes('id="hub-compare-body"'));
   assert.ok(hub.includes('og:image:width" content="1200"'));
   assert.ok(fs.existsSync(path.join(distDir, 'assets', 'og-image.png')));
+  assert.ok(hub.includes('id="consent-banner"'));
+  assert.ok(hub.includes(`data-ga-id="${SITE.gaMeasurementId}"`));
+  assert.ok(/id="consent-banner"[^>]*hidden/.test(hub));
+  assert.ok(hub.includes('id="analytics-settings"'));
   assert.ok(!hub.includes('Live Platform Comparison Matrix'));
   assert.ok(!hub.includes('Side-by-Side'));
   assert.ok(!/(©|&copy;)\s*2027/.test(hub));
@@ -390,4 +399,7 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
   assert.ok(appJsText.includes('mailto:bimoljittoijamba@gmail.com'));
   assert.ok(!appJsText.includes('mailto:hello@creatorfeecalc.pages.dev'));
   assert.ok(!appJsText.includes('window.location.search'));
+  assert.ok(appJsText.includes('cfc-ga-consent'));
+  assert.ok(appJsText.includes('googletagmanager.com/gtag/js'));
+  assert.ok(appJsText.includes('analytics_storage'));
 });

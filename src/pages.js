@@ -155,9 +155,9 @@ export const STATIC_PAGES = [
     navLabel: 'Privacy Policy',
     title: `Privacy Policy | ${SITE.name}`,
     description:
-      'Privacy Policy for CreatorFeeCalc. Learn how client-side calculations, browser storage, and third-party hosting work.',
+      'Privacy Policy for CreatorFeeCalc. Learn how client-side calculations, optional opt-in analytics, browser storage, and third-party hosting work.',
     h1: 'Privacy Policy',
-    subtitle: 'Last updated: November 28, 2026',
+    subtitle: 'Last updated: November 30, 2026',
     bodyHtml: `
       <div class="prose-card">
         <h2>1. Your Numbers Stay in Your Browser</h2>
@@ -168,16 +168,21 @@ export const STATIC_PAGES = [
         <ul>
           <li><strong>Theme Preference:</strong> We store your Light/Dark mode choice in your browser’s <code>localStorage</code> under the key <code>cfc-theme</code> so the interface matches your preference on return visits.</li>
           <li><strong>Shareable Links:</strong> When you click <em>Copy shareable link</em>, your current input numbers are stored in the URL hash (after <code>#</code>) on your device so you can share or bookmark that calculation. The hash is not sent to our host when the page loads.</li>
+          <li><strong>Analytics Choice:</strong> If you accept or decline analytics, that choice is stored locally under <code>cfc-ga-consent</code>. You can change it with <em>Analytics settings</em> in the footer.</li>
         </ul>
 
         <h2>3. Hosting &amp; Standard Infrastructure Logs</h2>
         <p>This static website is hosted on <strong>Cloudflare Pages</strong>. Like all standard web hosts, Cloudflare may process basic network request metadata (such as IP address, user agent, and requested path) transiently to deliver pages, mitigate DDoS attacks, and enforce security.</p>
 
         <h2>4. Cookies &amp; Third-Party Advertising</h2>
-        <p>We do not set first-party tracking cookies. To keep all calculators free, we display non-intrusive native banner ads served by third-party advertising partners (such as Adsterra). These third-party ad networks may use standard cookies or browser/network signals to deliver and measure ads in accordance with their own privacy policies.</p>
+        <p>We do not set first-party analytics cookies by default. To keep all calculators free, we display non-intrusive native banner ads served by third-party advertising partners (such as Adsterra). These third-party ad networks may use standard cookies or browser/network signals to deliver and measure ads in accordance with their own privacy policies.</p>
         <p>Clearly labeled sponsor cards and support links may also appear. Sponsors never change fee rates, rankings, or calculated results, and sponsor placements do not add tracking by us. One-time support through PayPal.me is processed by PayPal; we do not receive your payment card details.</p>
 
-        <h2>5. Contact</h2>
+        <h2>5. Optional Google Analytics</h2>
+        <p>Google Analytics 4 (Measurement ID <code>${SITE.gaMeasurementId}</code>) loads only after you choose <strong>Accept analytics</strong>. If you decline, no Google Analytics script is loaded. Calculator prices, costs, member counts, and other inputs are never sent to Google.</p>
+        <p>With your permission, Google may set first-party cookies and process standard web data (such as pages viewed, approximate region, device type, and referral source) to help us understand which calculators and guides are useful. You can change your choice at any time with <em>Analytics settings</em> in the footer; clearing this site's data in your browser also resets the banner.</p>
+
+        <h2>6. Contact</h2>
         <p>If you have questions about this Privacy Policy, please reach out through our <a href="../contact/">Contact Us</a> page.</p>
       </div>
     `,

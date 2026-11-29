@@ -12,6 +12,7 @@ export const SITE = {
   contactEmail: 'hello@creatorfeecalc.pages.dev',
   contactInbox: 'bimoljittoijamba@gmail.com',
   supportUrl: 'https://paypal.me/creatorfeecalc',
+  gaMeasurementId: 'G-2R5LZE1MFM',
   sponsorRate: '$15/month',
   noChangesNote: `No 2027 changes announced yet (checked ${LAST_CHECKED}).`,
   browserNote: 'Calculations run in your browser. Nothing you enter is sent to a server. Found a wrong fee? Tell us.',

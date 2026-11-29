@@ -926,6 +926,80 @@ function initContact() {
   });
 }
 
+const GA_CONSENT_KEY = 'cfc-ga-consent';
+
+function readConsent() {
+  try {
+    return localStorage.getItem(GA_CONSENT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeConsent(value) {
+  try {
+    localStorage.setItem(GA_CONSENT_KEY, value);
+  } catch {
+    /* Storage may be unavailable; the choice still applies for this page view. */
+  }
+}
+
+function loadAnalytics(id) {
+  if (!id || window.__cfcGaLoaded) return;
+  window.__cfcGaLoaded = true;
+  window[`ga-disable-${id}`] = false;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() {
+    window.dataLayer.push(arguments);
+  };
+  window.gtag('js', new Date());
+  window.gtag('config', id, { send_page_view: true });
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(script);
+}
+
+function disableAnalytics(id) {
+  if (!id) return;
+  window[`ga-disable-${id}`] = true;
+  if (typeof window.gtag === 'function') {
+    window.gtag('consent', 'update', { analytics_storage: 'denied' });
+  }
+}
+
+function initConsent() {
+  const banner = document.getElementById('consent-banner');
+  const id = banner?.dataset.gaId;
+  if (!banner || !id) return;
+
+  const status = document.getElementById('consent-status');
+  const accept = document.getElementById('consent-accept');
+  const decline = document.getElementById('consent-decline');
+  const settings = document.getElementById('analytics-settings');
+
+  const applyChoice = (choice) => {
+    writeConsent(choice);
+    banner.hidden = true;
+    if (choice === 'accepted') loadAnalytics(id);
+    else disableAnalytics(id);
+    if (status) status.textContent = choice === 'accepted' ? 'Analytics accepted.' : 'Analytics declined.';
+  };
+
+  const savedChoice = readConsent();
+  if (savedChoice === 'accepted') loadAnalytics(id);
+  if (savedChoice === 'declined') disableAnalytics(id);
+  if (!savedChoice) banner.hidden = false;
+
+  accept?.addEventListener('click', () => applyChoice('accepted'));
+  decline?.addEventListener('click', () => applyChoice('declined'));
+  settings?.addEventListener('click', () => {
+    banner.hidden = false;
+    if (status) status.textContent = 'Analytics settings opened.';
+  });
+}
+
 function initLaunchRibbon() {
   const ribbon = document.getElementById('launch-ribbon');
   if (!ribbon) return;
@@ -972,6 +1046,7 @@ function initAds() {
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initLaunchRibbon();
+  initConsent();
   initChipNav();
   initAds();
   const page = document.body.dataset.page;
