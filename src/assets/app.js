@@ -917,6 +917,30 @@ function initContact() {
   });
 }
 
+function initLaunchRibbon() {
+  const ribbon = document.getElementById('launch-ribbon');
+  if (!ribbon) return;
+  try {
+    if (localStorage.getItem('cfc-launch-ribbon-dismissed') === '1') return;
+  } catch (e) {
+    /* storage may be unavailable; the ribbon still auto-hides after launch */
+  }
+  // Product Hunt day is Dec 1, 2026 (PT). Hide the strip from Dec 2 onward.
+  if (Date.now() >= Date.parse('2026-12-02T08:00:00Z')) return;
+  ribbon.hidden = false;
+  document.body.classList.add('has-launch-ribbon');
+  const close = document.getElementById('launch-ribbon-close');
+  close?.addEventListener('click', () => {
+    ribbon.hidden = true;
+    document.body.classList.remove('has-launch-ribbon');
+    try {
+      localStorage.setItem('cfc-launch-ribbon-dismissed', '1');
+    } catch (e) {
+      /* ignore */
+    }
+  });
+}
+
 function initAds() {
   const slots = document.querySelectorAll('[data-ad-slot]');
   const check = () => {
@@ -938,6 +962,7 @@ function initAds() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
+  initLaunchRibbon();
   initChipNav();
   initAds();
   const page = document.body.dataset.page;

@@ -249,6 +249,17 @@ function layout({
 <body data-page="${escapeHtml(pageId)}">
   <a class="skip-link" href="#main-content">Skip to content</a>
 
+  <div class="launch-ribbon" id="launch-ribbon" hidden>
+    <div class="container launch-ribbon-inner">
+      <a class="launch-ribbon-link" href="https://www.producthunt.com/products/creatorfeecalc" rel="noopener">
+        <span class="launch-ribbon-mark" aria-hidden="true">P</span>
+        <span>CreatorFeeCalc launches on Product Hunt — Dec 1</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <button class="launch-ribbon-close" id="launch-ribbon-close" type="button" aria-label="Dismiss launch announcement">&times;</button>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="${prefix}">
