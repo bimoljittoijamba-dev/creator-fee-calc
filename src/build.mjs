@@ -176,6 +176,7 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="robots" content="index, follow">
   <meta name="google-site-verification" content="O_RGbtdpmLUhPVRZ_Ca-tANBPKnjivEP5a0QqiAmvz4">
+  <meta name="msvalidate.01" content="14E7987DEECF73D89D29F37E377C76F0">
   ${canonicalTag}
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeHtml(title)}">
