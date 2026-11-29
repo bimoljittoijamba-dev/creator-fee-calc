@@ -367,21 +367,24 @@ export function calculateGumroad(input = {}) {
 
 export function calculateDepop(input = {}) {
   const itemPrice = num(input.itemPrice);
-  const region = ['us', 'uk', 'other'].includes(input.region) ? input.region : 'us';
+  const region = ['us', 'uk', 'au', 'other'].includes(input.region) ? input.region : 'us';
   const buyerShipping = num(input.buyerShipping);
   const salesTax = num(input.salesTax);
   const boosted = Boolean(input.boosted);
   const cogs = num(input.cogs);
   const sellerShipping = num(input.sellerShipping);
 
-  const currency = region === 'uk' ? '£' : '$';
+  const currency = region === 'uk' ? '£' : region === 'au' ? 'A$' : '$';
   const sellingFee = region === 'other' ? itemPrice * 0.1 : 0;
   const boostedFee = boosted ? itemPrice * 0.12 : 0;
 
   const totalTx = itemPrice + buyerShipping + salesTax;
   let processingFee = 0;
   if (totalTx > 0) {
-    processingFee = region === 'uk' ? totalTx * 0.029 + 0.3 : region === 'us' ? totalTx * 0.033 + 0.45 : totalTx * 0.029 + 0.3;
+    if (region === 'uk') processingFee = totalTx * 0.029 + 0.3;
+    else if (region === 'us') processingFee = totalTx * 0.033 + 0.45;
+    else if (region === 'au') processingFee = totalTx * 0.026 + 0.3;
+    else processingFee = totalTx * 0.029 + 0.3;
   }
 
   const totalFees = sellingFee + boostedFee + processingFee;
@@ -405,24 +408,271 @@ export function calculateDepop(input = {}) {
   };
 }
 
-export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
+export function calculateStripe(input = {}) {
+  const amount = num(input.amount ?? input.salePrice);
+  const monthlySales = Math.round(num(input.monthlySales));
+  const paymentMethod = ['card', 'ach', 'in_person'].includes(input.paymentMethod)
+    ? input.paymentMethod
+    : 'card';
+  const international = paymentMethod === 'card' && Boolean(input.international);
+  const currencyConvert = paymentMethod === 'card' && Boolean(input.currencyConvert);
+
+  let ratePct = 2.9;
+  let fixedFee = 0.3;
+  if (paymentMethod === 'ach') {
+    ratePct = 0.8;
+    fixedFee = 0;
+  } else if (paymentMethod === 'in_person') {
+    ratePct = 2.7;
+    fixedFee = 0.05;
+  }
+
+  let perSaleFee = 0;
+  if (amount > 0) {
+    perSaleFee = (amount * ratePct) / 100 + fixedFee;
+    if (international) perSaleFee += amount * 0.015;
+    if (currencyConvert) perSaleFee += amount * 0.01;
+    if (paymentMethod === 'ach') perSaleFee = Math.min(perSaleFee, 5);
+  }
+
+  const grossMonthly = amount * monthlySales;
+  const processingMonthly = perSaleFee * monthlySales;
+  const netMonthly = grossMonthly - processingMonthly;
+  const netPerSale = amount - perSaleFee;
+  const effectiveFeePct = amount > 0 ? (perSaleFee / amount) * 100 : 0;
+
+  return {
+    amount: round2(amount),
+    monthlySales,
+    paymentMethod,
+    ratePct,
+    fixedFee: round2(fixedFee),
+    perSaleFee: round2(perSaleFee),
+    grossMonthly: round2(grossMonthly),
+    processingMonthly: round2(processingMonthly),
+    netMonthly: round2(netMonthly),
+    netPerSale: round2(netPerSale),
+    effectiveFeePct: round2(effectiveFeePct),
+  };
+}
+
+export function calculatePayPal(input = {}) {
+  const amount = num(input.amount ?? input.salePrice);
+  const monthlySales = Math.round(num(input.monthlySales));
+  const paymentMethod = ['card', 'paypal', 'paylater', 'apple_pay'].includes(input.paymentMethod)
+    ? input.paymentMethod
+    : 'card';
+
+  const rates = {
+    card: { ratePct: 2.89, fixedFee: 0.29 },
+    paypal: { ratePct: 3.49, fixedFee: 0.49 },
+    paylater: { ratePct: 4.99, fixedFee: 0.49 },
+    apple_pay: { ratePct: 2.99, fixedFee: 0.49 },
+  };
+  const { ratePct, fixedFee } = rates[paymentMethod];
+
+  const perSaleFee = amount > 0 ? (amount * ratePct) / 100 + fixedFee : 0;
+  const grossMonthly = amount * monthlySales;
+  const processingMonthly = perSaleFee * monthlySales;
+  const netMonthly = grossMonthly - processingMonthly;
+  const netPerSale = amount - perSaleFee;
+  const effectiveFeePct = amount > 0 ? (perSaleFee / amount) * 100 : 0;
+
+  return {
+    amount: round2(amount),
+    monthlySales,
+    paymentMethod,
+    ratePct,
+    fixedFee: round2(fixedFee),
+    perSaleFee: round2(perSaleFee),
+    grossMonthly: round2(grossMonthly),
+    processingMonthly: round2(processingMonthly),
+    netMonthly: round2(netMonthly),
+    netPerSale: round2(netPerSale),
+    effectiveFeePct: round2(effectiveFeePct),
+  };
+}
+
+export function calculateEtsy(input = {}) {
+  const itemPrice = num(input.itemPrice);
+  const buyerShipping = num(input.buyerShipping);
+  const giftWrap = num(input.giftWrap);
+  const salesTax = num(input.salesTax);
+  const monthlySales = Math.round(num(input.monthlySales));
+  const offsiteAds = ['none', 'standard', 'discounted'].includes(input.offsiteAds) ? input.offsiteAds : 'none';
+  const currencyConvert = Boolean(input.currencyConvert);
+  const includeListingFee = Boolean(input.includeListingFee);
+  const cogs = num(input.cogs);
+  const sellerShipping = num(input.sellerShipping);
+
+  // Etsy transaction fee applies to item + shipping + gift wrap, not buyer-paid tax.
+  const orderBase = itemPrice + buyerShipping + giftWrap;
+  // Etsy Payments processing and Offsite Ads apply to the full order including tax.
+  const orderTotal = orderBase + salesTax;
+
+  const transactionFee = orderBase * 0.065;
+  const processingFee = orderTotal > 0 ? orderTotal * 0.03 + 0.25 : 0;
+  const offsiteRatePct = offsiteAds === 'standard' ? 15 : offsiteAds === 'discounted' ? 12 : 0;
+  const offsiteFee = Math.min(orderTotal * (offsiteRatePct / 100), 100);
+  const fxFee = currencyConvert ? orderTotal * 0.025 : 0;
+  const listingFee = includeListingFee ? 0.2 : 0;
+
+  const perSaleFee = transactionFee + processingFee + offsiteFee + fxFee + listingFee;
+  const payoutPerSale = itemPrice - perSaleFee;
+  const netProfitPerSale = payoutPerSale - cogs - sellerShipping;
+
+  const grossMonthly = itemPrice * monthlySales;
+  const transactionMonthly = transactionFee * monthlySales;
+  const processingMonthly = processingFee * monthlySales;
+  const offsiteMonthly = offsiteFee * monthlySales;
+  const otherMonthly = (fxFee + listingFee) * monthlySales;
+  const costsMonthly = (cogs + sellerShipping) * monthlySales;
+  const totalFeesMonthly = perSaleFee * monthlySales;
+  const netMonthly = grossMonthly - totalFeesMonthly - costsMonthly;
+  const effectiveFeePct = itemPrice > 0 ? (perSaleFee / itemPrice) * 100 : 0;
+  const marginPct = itemPrice > 0 ? (netProfitPerSale / itemPrice) * 100 : 0;
+
+  return {
+    currency: '$',
+    itemPrice: round2(itemPrice),
+    orderTotal: round2(orderTotal),
+    transactionFee: round2(transactionFee),
+    processingFee: round2(processingFee),
+    offsiteFee: round2(offsiteFee),
+    offsiteRatePct,
+    fxFee: round2(fxFee),
+    listingFee: round2(listingFee),
+    perSaleFee: round2(perSaleFee),
+    payoutPerSale: round2(payoutPerSale),
+    netProfitPerSale: round2(netProfitPerSale),
+    grossMonthly: round2(grossMonthly),
+    transactionMonthly: round2(transactionMonthly),
+    processingMonthly: round2(processingMonthly),
+    offsiteMonthly: round2(offsiteMonthly),
+    listingMonthly: round2(listingFee * monthlySales),
+    fxMonthly: round2(fxFee * monthlySales),
+    otherMonthly: round2(otherMonthly),
+    costsMonthly: round2(costsMonthly),
+    totalFeesMonthly: round2(totalFeesMonthly),
+    netMonthly: round2(netMonthly),
+    effectiveFeePct: round2(effectiveFeePct),
+    marginPct: round2(marginPct),
+  };
+}
+
+export function calculateEbay(input = {}) {
+  const itemPrice = num(input.itemPrice);
+  const buyerShipping = num(input.buyerShipping);
+  const salesTax = num(input.salesTax);
+  const monthlySales = Math.round(num(input.monthlySales));
+  const category = ['most', 'media', 'sneakers', 'jewelry', 'collectibles'].includes(input.category)
+    ? input.category
+    : 'most';
+  const international = Boolean(input.international);
+  const adRatePct = Math.min(num(input.adRatePct), 100);
+  const currencyConvert = Boolean(input.currencyConvert);
+  const includeInsertion = Boolean(input.includeInsertion);
+  const cogs = num(input.cogs);
+  const sellerShipping = num(input.sellerShipping);
+
+  // eBay's final value fee is charged on the total amount of the sale.
+  const totalSale = itemPrice + buyerShipping + salesTax;
+
+  let finalValueFee = 0;
+  let perOrderFee = 0;
+  if (category === 'sneakers' && totalSale >= 150) {
+    // Sneakers $150+ are 8% flat and eBay waives the per-order fee.
+    finalValueFee = totalSale * 0.08;
+  } else if (totalSale > 0) {
+    if (category === 'sneakers') {
+      finalValueFee = totalSale * 0.136;
+    } else if (category === 'jewelry') {
+      finalValueFee = Math.min(totalSale, 5000) * 0.15 + Math.max(0, totalSale - 5000) * 0.09;
+    } else {
+      const baseRate = category === 'media' ? 0.153 : category === 'collectibles' ? 0.1325 : 0.136;
+      finalValueFee = Math.min(totalSale, 7500) * baseRate + Math.max(0, totalSale - 7500) * 0.0235;
+    }
+    perOrderFee = totalSale <= 10 ? 0.3 : 0.4;
+  }
+
+  const intlFee = international ? totalSale * 0.0165 : 0;
+  const adFee = totalSale * (adRatePct / 100);
+  const insertionFee = includeInsertion ? 0.35 : 0;
+  const fxFee = currencyConvert ? totalSale * 0.03 : 0;
+
+  const perSaleFee = finalValueFee + perOrderFee + intlFee + adFee + insertionFee + fxFee;
+  const payoutPerSale = itemPrice - perSaleFee;
+  const netProfitPerSale = payoutPerSale - cogs - sellerShipping;
+
+  const grossMonthly = itemPrice * monthlySales;
+  const finalValueMonthly = finalValueFee * monthlySales;
+  const perOrderMonthly = perOrderFee * monthlySales;
+  const intlMonthly = intlFee * monthlySales;
+  const adMonthly = adFee * monthlySales;
+  const otherMonthly = (insertionFee + fxFee) * monthlySales;
+  const costsMonthly = (cogs + sellerShipping) * monthlySales;
+  const totalFeesMonthly = perSaleFee * monthlySales;
+  const netMonthly = grossMonthly - totalFeesMonthly - costsMonthly;
+  const effectiveFeePct = itemPrice > 0 ? (perSaleFee / itemPrice) * 100 : 0;
+  const marginPct = itemPrice > 0 ? (netProfitPerSale / itemPrice) * 100 : 0;
+
+  return {
+    currency: '$',
+    itemPrice: round2(itemPrice),
+    totalSale: round2(totalSale),
+    category,
+    finalValueFee: round2(finalValueFee),
+    perOrderFee: round2(perOrderFee),
+    intlFee: round2(intlFee),
+    adFee: round2(adFee),
+    insertionFee: round2(insertionFee),
+    fxFee: round2(fxFee),
+    perSaleFee: round2(perSaleFee),
+    payoutPerSale: round2(payoutPerSale),
+    netProfitPerSale: round2(netProfitPerSale),
+    grossMonthly: round2(grossMonthly),
+    finalValueMonthly: round2(finalValueMonthly),
+    perOrderMonthly: round2(perOrderMonthly),
+    intlMonthly: round2(intlMonthly),
+    adMonthly: round2(adMonthly),
+    insertionMonthly: round2(insertionFee * monthlySales),
+    fxMonthly: round2(fxFee * monthlySales),
+    otherMonthly: round2(otherMonthly),
+    costsMonthly: round2(costsMonthly),
+    totalFeesMonthly: round2(totalFeesMonthly),
+    netMonthly: round2(netMonthly),
+    effectiveFeePct: round2(effectiveFeePct),
+    marginPct: round2(marginPct),
+  };
+}
+
+export function comparePlatforms(salePrice = 49, monthlyVolume = 30) {
   const price = num(salePrice);
   const count = Math.round(num(monthlyVolume));
   const gross = price * count;
 
+  // Every row is item-price only: no shipping, tax, COGS, FX or affiliate assumptions.
   const ttNoAff = calculateTikTokShop({ region: 'us', salePrice: price, referralRatePct: 6, affiliateRatePct: 0 });
   const whop = calculateWhop({ price, monthlySales: count, paymentMethod: 'card', payoutType: 'none' });
-  const skoolHobby = calculateSkool({ memberPrice: price, activeMembers: count, plan: 'hobby' });
-  const skoolPro = calculateSkool({ memberPrice: price, activeMembers: count, plan: 'pro' });
+  const skool = calculateSkool({ memberPrice: price, activeMembers: count, plan: 'auto' });
   const patreon = calculatePatreon({ pledgePrice: price, patrons: count, planRatePct: 10, paymentMethod: 'us_card' });
-  const whatnot = calculateWhatnot({ itemPrice: price, buyerShipping: 5, salesTax: 0, commissionPct: 8 });
+  const whatnot = calculateWhatnot({ itemPrice: price, buyerShipping: 0, salesTax: 0, commissionPct: 8, cap1500: true });
   const vinted = calculateVinted({ listingPrice: price, region: 'us' });
-  const kofiShop = calculateKofi({ amount: price, monthlyCount: count, saleType: 'shop', plan: 'free' });
+  const kofiFree = calculateKofi({ amount: price, monthlyCount: count, saleType: 'shop', plan: 'free' });
+  const kofiGold = calculateKofi({ amount: price, monthlyCount: count, saleType: 'shop', plan: 'gold' });
+  const kofi = kofiGold.netMonthly > kofiFree.netMonthly ? kofiGold : kofiFree;
   const gumroadDirect = calculateGumroad({ price, monthlySales: count, channel: 'direct' });
-  const depopUs = calculateDepop({ itemPrice: price, region: 'us', buyerShipping: 5, salesTax: 0 });
+  const depopUs = calculateDepop({ itemPrice: price, region: 'us', buyerShipping: 0, salesTax: 0 });
+  const etsy = calculateEtsy({ itemPrice: price, monthlySales: count, offsiteAds: 'none' });
+  const ebay = calculateEbay({ itemPrice: price, monthlySales: count, category: 'most' });
+
+  const row = (data) => ({
+    ...data,
+    keptPct: gross > 0 ? round2((data.monthlyNet / gross) * 100) : 0,
+  });
 
   return [
-    {
+    row({
       name: 'Vinted (Private Seller)',
       slug: 'vinted-fee-calculator/',
       feePerSale: 0,
@@ -430,8 +680,9 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       monthlyNet: round2(vinted.sellerPayout * count),
       effectiveFeePct: 0,
       ruleSummary: '0% seller fee (buyer pays protection fee)',
-    },
-    {
+      itemOnly: true,
+    }),
+    row({
       name: 'Whop (US Card)',
       slug: 'whop-fee-calculator/',
       feePerSale: whop.perSaleFee,
@@ -439,8 +690,8 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       monthlyNet: round2(whop.netPerSale * count),
       effectiveFeePct: price > 0 ? round2((whop.perSaleFee / price) * 100) : 0,
       ruleSummary: '$0/mo + 2.7% + $0.30 per sale',
-    },
-    {
+    }),
+    row({
       name: 'Depop US (Unboosted)',
       slug: 'depop-fee-calculator/',
       feePerSale: depopUs.totalFees,
@@ -448,8 +699,29 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       monthlyNet: round2(depopUs.payoutBeforeCogs * count),
       effectiveFeePct: depopUs.effectiveFeePct,
       ruleSummary: '0% selling fee + 3.3% + $0.45 processing',
-    },
-    {
+      itemOnly: true,
+    }),
+    row({
+      name: 'eBay Most Categories',
+      slug: 'ebay-fee-calculator/',
+      feePerSale: ebay.perSaleFee,
+      netPerSale: ebay.payoutPerSale,
+      monthlyNet: round2(ebay.payoutPerSale * count),
+      effectiveFeePct: ebay.effectiveFeePct,
+      ruleSummary: '13.6% final value + $0.40 per order',
+      itemOnly: true,
+    }),
+    row({
+      name: 'Etsy (No Offsite Ads)',
+      slug: 'etsy-fee-calculator/',
+      feePerSale: etsy.perSaleFee,
+      netPerSale: etsy.payoutPerSale,
+      monthlyNet: round2(etsy.payoutPerSale * count),
+      effectiveFeePct: etsy.effectiveFeePct,
+      ruleSummary: '6.5% transaction + 3% + $0.25 processing',
+      itemOnly: true,
+    }),
+    row({
       name: 'TikTok Shop US (No Affiliate)',
       slug: 'tiktok-shop-fee-calculator/',
       feePerSale: ttNoAff.totalFees,
@@ -457,44 +729,36 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       monthlyNet: round2((price - ttNoAff.totalFees) * count),
       effectiveFeePct: ttNoAff.effectiveFeePct,
       ruleSummary: '6% referral fee (excludes optional creator affiliate)',
-    },
-    {
-      name: 'Ko-fi Shop (Free Plan)',
+    }),
+    row({
+      name: kofi === kofiGold ? 'Ko-fi Shop (Gold)' : 'Ko-fi Shop (Free)',
       slug: 'ko-fi-fee-calculator/',
-      feePerSale: round2(kofiShop.kofiFeePerSale + kofiShop.procFeePerSale),
-      netPerSale: kofiShop.netPerSale,
-      monthlyNet: kofiShop.netMonthly,
-      effectiveFeePct: kofiShop.effectiveFeePct,
-      ruleSummary: '5% shop fee + 2.9% + $0.30 Stripe/PayPal',
-    },
-    {
-      name: 'Skool Pro ($99/mo)',
+      feePerSale: count > 0 ? round2((gross - kofi.netMonthly) / count) : 0,
+      netPerSale: count > 0 ? round2(kofi.netMonthly / count) : 0,
+      monthlyNet: kofi.netMonthly,
+      effectiveFeePct: kofi.effectiveFeePct,
+      ruleSummary: kofi === kofiGold ? '0% shop fee + $12/mo Gold + processing' : '5% shop fee + 2.9% + $0.30 processing',
+    }),
+    row({
+      name: skool.activePlan === 'pro' ? 'Skool Pro ($99/mo)' : 'Skool Hobby ($9/mo)',
       slug: 'skool-fee-calculator/',
-      feePerSale: count > 0 ? round2(skoolPro.activeCost / count) : 0,
-      netPerSale: count > 0 ? round2(skoolPro.proNet / count) : 0,
-      monthlyNet: skoolPro.proNet,
-      effectiveFeePct: gross > 0 ? round2((skoolPro.proTotalCost / gross) * 100) : 0,
-      ruleSummary: '$99/mo + 2.9% + $0.30 per tx',
-    },
-    {
+      feePerSale: count > 0 ? round2(skool.activeCost / count) : 0,
+      netPerSale: count > 0 ? round2(skool.activeNet / count) : 0,
+      monthlyNet: skool.activeNet,
+      effectiveFeePct: skool.effectiveFeePct,
+      ruleSummary: skool.activePlan === 'pro' ? '$99/mo + 2.9% + $0.30 per tx' : '$9/mo + 10% + $0.30 per tx',
+    }),
+    row({
       name: 'Whatnot (8% Standard)',
       slug: 'whatnot-fee-calculator/',
       feePerSale: whatnot.totalFees,
       netPerSale: whatnot.payoutBeforeCogs,
       monthlyNet: round2(whatnot.payoutBeforeCogs * count),
       effectiveFeePct: whatnot.effectiveFeePct,
-      ruleSummary: '8% item price + 2.9%+$0.30 on order total',
-    },
-    {
-      name: 'Skool Hobby ($9/mo)',
-      slug: 'skool-fee-calculator/',
-      feePerSale: count > 0 ? round2(skoolHobby.hobbyTotalCost / count) : 0,
-      netPerSale: count > 0 ? round2(skoolHobby.hobbyNet / count) : 0,
-      monthlyNet: skoolHobby.hobbyNet,
-      effectiveFeePct: gross > 0 ? round2((skoolHobby.hobbyTotalCost / gross) * 100) : 0,
-      ruleSummary: '$9/mo + 10% + $0.30 per tx',
-    },
-    {
+      ruleSummary: '8% item price + 2.9% + $0.30 on item-only total',
+      itemOnly: true,
+    }),
+    row({
       name: 'Patreon Standard (10%)',
       slug: 'patreon-fee-calculator/',
       feePerSale: patreon.totalFeesPerPledge,
@@ -502,8 +766,8 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       monthlyNet: patreon.netMonthly,
       effectiveFeePct: patreon.effectiveFeePct,
       ruleSummary: '10% platform + 2.9% + $0.30 processing',
-    },
-    {
+    }),
+    row({
       name: 'Gumroad Direct (10% + $0.50)',
       slug: 'gumroad-fee-calculator/',
       feePerSale: gumroadDirect.totalFeePerSale,
@@ -511,6 +775,6 @@ export function comparePlatforms(salePrice = 50, monthlyVolume = 30) {
       monthlyNet: gumroadDirect.netMonthly,
       effectiveFeePct: gumroadDirect.effectiveFeePct,
       ruleSummary: '10% + $0.50 + 2.9% + $0.30 processing',
-    },
+    }),
   ].sort((a, b) => b.monthlyNet - a.monthlyNet);
 }

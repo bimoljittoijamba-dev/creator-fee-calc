@@ -13,9 +13,13 @@ import {
   calculateKofi,
   calculateGumroad,
   calculateDepop,
+  calculateStripe,
+  calculatePayPal,
+  calculateEtsy,
+  calculateEbay,
   comparePlatforms,
 } from '../src/assets/calculators.js';
-import { PLATFORMS } from '../src/platforms.js';
+import { PLATFORMS, SITE } from '../src/platforms.js';
 import { BLOG_POSTS } from '../src/blog.js';
 import { STATIC_PAGES } from '../src/pages.js';
 
@@ -169,14 +173,126 @@ test('Depop US 0% selling + 3.3%+$0.45 processing and 12% Boosted', () => {
   const boosted = calculateDepop({ itemPrice: 100, region: 'us', buyerShipping: 0, salesTax: 0, boosted: true, cogs: 40 });
   assert.equal(boosted.boostedFee, 12);
   assert.equal(boosted.netProfit, 44.25);
+
+  const au = calculateDepop({ itemPrice: 100, region: 'au', buyerShipping: 0, salesTax: 0, boosted: false, cogs: 40 });
+  assert.equal(au.currency, 'A$');
+  assert.equal(au.sellingFee, 0);
+  assert.equal(au.processingFee, 2.9);
+  assert.equal(au.netProfit, 57.1);
 });
 
-test('comparePlatforms returns all 10 rows sorted by monthlyNet desc', () => {
+test('Stripe card, ACH cap and international/FX surcharges', () => {
+  const card = calculateStripe({ amount: 100, monthlySales: 10, paymentMethod: 'card' });
+  assert.equal(card.perSaleFee, 3.2); // 2.90 + 0.30
+  assert.equal(card.netMonthly, 968);
+
+  const ach = calculateStripe({ amount: 1000, monthlySales: 1, paymentMethod: 'ach' });
+  assert.equal(ach.perSaleFee, 5); // 0.8% of $1,000 capped at $5
+
+  const intl = calculateStripe({
+    amount: 100,
+    monthlySales: 1,
+    paymentMethod: 'card',
+    international: true,
+    currencyConvert: true,
+  });
+  assert.equal(intl.perSaleFee, 5.7); // 3.20 + 1.50 + 1.00
+});
+
+test('PayPal card, PayPal/Venmo and Pay Later rates', () => {
+  const card = calculatePayPal({ amount: 100, monthlySales: 10, paymentMethod: 'card' });
+  assert.equal(card.perSaleFee, 3.18); // 2.89% + $0.29
+  assert.equal(card.netMonthly, 968.2);
+
+  const venmo = calculatePayPal({ amount: 100, monthlySales: 1, paymentMethod: 'paypal' });
+  assert.equal(venmo.perSaleFee, 3.98); // 3.49% + $0.49
+
+  const later = calculatePayPal({ amount: 100, monthlySales: 1, paymentMethod: 'paylater' });
+  assert.equal(later.perSaleFee, 5.48); // 4.99% + $0.49
+});
+
+test('Etsy transaction, processing, Offsite Ads cap and listing/FX fees', () => {
+  const plain = calculateEtsy({ itemPrice: 100, monthlySales: 10, offsiteAds: 'none' });
+  assert.equal(plain.transactionFee, 6.5); // 6.5% of item price
+  assert.equal(plain.processingFee, 3.25); // 3% + $0.25
+  assert.equal(plain.perSaleFee, 9.75);
+  assert.equal(plain.netMonthly, 902.5);
+
+  const shipped = calculateEtsy({
+    itemPrice: 100,
+    buyerShipping: 10,
+    salesTax: 8,
+    monthlySales: 1,
+    offsiteAds: 'none',
+  });
+  assert.equal(shipped.transactionFee, 7.15); // 6.5% of item + shipping, tax excluded
+  assert.equal(shipped.processingFee, 3.79); // 3% of $118 + $0.25
+
+  const ads = calculateEtsy({
+    itemPrice: 2000,
+    monthlySales: 1,
+    offsiteAds: 'standard',
+  });
+  assert.equal(ads.offsiteFee, 100); // capped at $100 per order
+
+  const extras = calculateEtsy({
+    itemPrice: 100,
+    monthlySales: 1,
+    offsiteAds: 'none',
+    includeListingFee: true,
+    currencyConvert: true,
+  });
+  assert.equal(extras.listingFee, 0.2);
+  assert.equal(extras.fxFee, 2.5); // Etsy charges 2.5% for currency conversion
+});
+
+test('eBay final value tiers, per-order fee, international and ad rates', () => {
+  const most = calculateEbay({ itemPrice: 100, monthlySales: 10, category: 'most' });
+  assert.equal(most.finalValueFee, 13.6);
+  assert.equal(most.perOrderFee, 0.4);
+  assert.equal(most.perSaleFee, 14);
+  assert.equal(most.netMonthly, 860);
+
+  const small = calculateEbay({ itemPrice: 8, monthlySales: 1, category: 'most' });
+  assert.equal(small.perOrderFee, 0.3);
+
+  const sneaker = calculateEbay({ itemPrice: 199, category: 'sneakers' });
+  assert.equal(sneaker.finalValueFee, 15.92); // 8% flat at $150+
+  assert.equal(sneaker.perOrderFee, 0);
+
+  const highTicket = calculateEbay({ itemPrice: 8000, category: 'most' });
+  assert.equal(highTicket.finalValueFee, 7500 * 0.136 + 500 * 0.0235);
+
+  const extras = calculateEbay({
+    itemPrice: 100,
+    category: 'most',
+    international: true,
+    adRatePct: 5,
+    currencyConvert: true,
+    includeInsertion: true,
+  });
+  assert.equal(extras.intlFee, 1.65);
+  assert.equal(extras.adFee, 5);
+  assert.equal(extras.fxFee, 3);
+  assert.equal(extras.insertionFee, 0.35);
+});
+
+test('comparePlatforms returns 11 item-price-only rows sorted by monthlyNet desc', () => {
   const rows = comparePlatforms(49, 30);
-  assert.equal(rows.length, 10);
+  assert.equal(rows.length, 11);
   for (let i = 1; i < rows.length; i++) {
     assert.ok(rows[i - 1].monthlyNet >= rows[i].monthlyNet);
   }
+  const depop = rows.find((r) => r.name.startsWith('Depop'));
+  // $49 item only: 3.3% of $49 + $0.45 = $2.07, not $2.23 with $5 shipping.
+  assert.equal(depop.feePerSale, 2.07);
+  assert.equal(depop.itemOnly, true);
+  const etsy = rows.find((r) => r.name === 'Etsy (No Offsite Ads)');
+  const ebay = rows.find((r) => r.name === 'eBay Most Categories');
+  assert.ok(etsy && ebay);
+  assert.equal(etsy.itemOnly, true);
+  assert.equal(ebay.itemOnly, true);
+  assert.ok(rows.filter((r) => r.itemOnly).length >= 5);
 });
 
 test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll', () => {
@@ -196,14 +312,19 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     assert.ok(fs.existsSync(htmlPath), `Missing ${htmlPath}`);
     const html = fs.readFileSync(htmlPath, 'utf8');
     assert.match(html, /application\/ld\+json/);
-    assert.match(html, /SoftwareApplication/);
+    assert.match(html, /WebApplication/);
     assert.match(html, /FAQPage/);
     assert.match(html, /container-1a50ad574c17d451d5e1de60aab313bd/);
+    assert.ok(
+      html.includes(`<link rel="canonical" href="${SITE.url}/${p.slug}/">`),
+      `Bad canonical for ${p.slug}`
+    );
     assert.ok(sitemap.includes(`/${p.slug}/`), `Sitemap missing ${p.slug}`);
   }
 
   const hubHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
   assert.match(hubHtml, /container-1a50ad574c17d451d5e1de60aab313bd/);
+  assert.ok(hubHtml.includes(`<link rel="canonical" href="${SITE.url}/">`));
 
   assert.ok(fs.existsSync(path.join(distDir, 'blog', 'index.html')));
   assert.ok(sitemap.includes('/blog/'));
@@ -213,6 +334,10 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     const html = fs.readFileSync(postPath, 'utf8');
     assert.match(html, /"@type":"Article"/);
     assert.match(html, /container-1a50ad574c17d451d5e1de60aab313bd/);
+    assert.ok(
+      html.includes(`<link rel="canonical" href="${SITE.url}/blog/${b.slug}/">`),
+      `Bad canonical for blog ${b.slug}`
+    );
     assert.ok(sitemap.includes(`/blog/${b.slug}/`), `Sitemap missing blog ${b.slug}`);
   }
 
@@ -220,7 +345,34 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     const pgPath = path.join(distDir, pg.slug, 'index.html');
     assert.ok(fs.existsSync(pgPath), `Missing static page ${pgPath}`);
     const pgHtml = fs.readFileSync(pgPath, 'utf8');
-    assert.ok(!pgHtml.includes('container-1a50ad574c17d451d5e1de60aab313bd'), `Legal/static page ${pg.slug} should stay ad-free`);
+    assert.equal(
+      (pgHtml.match(/data-ad-slot/g) || []).length,
+      1,
+      `Static page ${pg.slug} should have exactly one ad slot`
+    );
+    assert.ok(
+      pgHtml.includes(`<link rel="canonical" href="${SITE.url}/${pg.slug}/">`),
+      `Bad canonical for ${pg.slug}`
+    );
     assert.ok(sitemap.includes(`/${pg.slug}/`), `Sitemap missing ${pg.slug}`);
   }
+
+  const hub = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+  assert.ok(hub.includes('viewport-fit=cover'));
+  assert.ok(hub.includes('Skip to content'));
+  assert.ok(hub.includes('Compare what you keep'));
+  assert.ok(hub.includes('aria-pressed="false"'));
+  assert.ok(hub.includes('Best net payout'));
+  assert.ok(hub.includes('item only'));
+  assert.ok(hub.includes('id="hub-compare-body"'));
+  assert.ok(hub.includes('og:image:width" content="1200"'));
+  assert.ok(fs.existsSync(path.join(distDir, 'assets', 'og-image.png')));
+  assert.ok(!hub.includes('Live Platform Comparison Matrix'));
+  assert.ok(!hub.includes('Side-by-Side'));
+  assert.ok(!/(©|&copy;)\s*2027/.test(hub));
+  assert.ok(!hub.toLowerCase().includes('zero tracking'));
+
+  const appJsText = fs.readFileSync(path.join(distDir, 'assets', 'app.js'), 'utf8');
+  assert.ok(appJsText.includes('readHashParams'));
+  assert.ok(!appJsText.includes('window.location.search'));
 });

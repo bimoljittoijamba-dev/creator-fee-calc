@@ -13,7 +13,7 @@ export const STATIC_PAGES = [
     bodyHtml: `
       <div class="prose-card">
         <h2>Why We Built ${SITE.name}</h2>
-        <p>Modern creators and resellers don’t just sell on legacy marketplaces anymore. Platforms like <strong>TikTok Shop</strong>, <strong>Whop</strong>, <strong>Skool</strong>, <strong>Patreon</strong>, <strong>Whatnot</strong>, <strong>Vinted</strong>, <strong>Ko-fi</strong>, <strong>Gumroad</strong>, and <strong>Depop</strong> each use different fee rules—split shipping bases, monthly plan break-evens, regional VAT commissions, and mobile app-store cuts.</p>
+        <p>Modern creators and resellers don’t just sell on legacy marketplaces anymore. Platforms like <strong>TikTok Shop</strong>, <strong>Whop</strong>, <strong>Skool</strong>, <strong>Patreon</strong>, <strong>Whatnot</strong>, <strong>Vinted</strong>, <strong>Ko-fi</strong>, <strong>Gumroad</strong>, <strong>Depop</strong>, <strong>Stripe</strong>, <strong>PayPal</strong>, <strong>Etsy</strong>, and <strong>eBay</strong> each use different fee rules—split shipping bases, monthly plan break-evens, regional VAT commissions, and mobile app-store cuts.</p>
         <p>${SITE.name} puts clean, instant, no-signup calculators in one place so you can check your real take-home profit in seconds before launching a product, setting an affiliate commission, or upgrading a community tier.</p>
 
         <h2>How Our Calculators Work</h2>
@@ -46,7 +46,7 @@ export const STATIC_PAGES = [
             <span class="tag">Direct</span>
           </div>
           <p style="color:var(--text-muted);margin-top:0;font-size:0.92rem;">
-            Notice a fee update on TikTok Shop, Whop, Skool, Patreon, Whatnot, or Vinted? Fill out the note below to copy a formatted message or open your email app.
+            Notice a fee update on TikTok Shop, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, Depop, Stripe, PayPal, Etsy or eBay? Fill out the note below to copy a formatted message or open your email app.
           </p>
           <form id="contact-form" class="form-grid">
             <div class="field full">
@@ -113,13 +113,14 @@ export const STATIC_PAGES = [
     subtitle: 'Last updated: November 28, 2026',
     bodyHtml: `
       <div class="prose-card">
-        <h2>1. Zero Server-Side Collection of Your Numbers</h2>
-        <p>All fee, margin, and profit calculators on <strong>${SITE.name}</strong> execute exclusively inside your web browser. We do not collect, transmit, store, or sell the prices, product costs (COGS), member counts, or revenue figures you enter.</p>
+        <h2>1. Your Numbers Stay in Your Browser</h2>
+        <p>Calculations run in your browser. Nothing you enter is sent to a server. Found a wrong fee? <a href="../contact/">Tell us</a>.</p>
+        <p>All fee, margin, and profit calculators on <strong>${SITE.name}</strong> execute locally on your device. We do not collect, transmit, store, or sell the prices, product costs (COGS), member counts, or revenue figures you enter.</p>
 
         <h2>2. Local Browser Storage &amp; URL Parameters</h2>
         <ul>
           <li><strong>Theme Preference:</strong> We store your Light/Dark mode choice in your browser’s <code>localStorage</code> under the key <code>cfc-theme</code> so the interface matches your preference on return visits.</li>
-          <li><strong>Shareable Links:</strong> When you click <em>Copy Share Link</em>, your current input numbers are appended to the page URL query string on your device so you can share or bookmark that calculation.</li>
+          <li><strong>Shareable Links:</strong> When you click <em>Copy shareable link</em>, your current input numbers are stored in the URL hash (after <code>#</code>) on your device so you can share or bookmark that calculation. The hash is not sent to our host when the page loads.</li>
         </ul>
 
         <h2>3. Hosting &amp; Standard Infrastructure Logs</h2>
@@ -148,10 +149,10 @@ export const STATIC_PAGES = [
         <p><strong>${SITE.name}</strong> provides fee, margin, and net-payout calculators for general informational and planning purposes only. It does not constitute financial, tax, accounting, or legal advice.</p>
 
         <h2>2. Platform Fee Accuracy</h2>
-        <p>Third-party platforms—including TikTok Shop, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, and Depop—frequently update category rates, promotional discounts, regional taxes, payment processing surcharges, and payout fees. Always verify your final fee schedule inside your official seller or creator dashboard before making binding pricing or tax decisions.</p>
+        <p>Third-party platforms—including TikTok Shop, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, Depop, Stripe, PayPal, Etsy, and eBay—frequently update category rates, promotional discounts, regional taxes, payment processing surcharges, and payout fees. Always verify your final fee schedule inside your official seller or creator dashboard before making binding pricing or tax decisions.</p>
 
         <h2>3. No Affiliation</h2>
-        <p>${SITE.name} is an independent utility website and is not affiliated with, endorsed by, or sponsored by TikTok, ByteDance, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, or Depop. All trademarks belong to their respective owners.</p>
+        <p>${SITE.name} is an independent utility website and is not affiliated with, endorsed by, or sponsored by TikTok, ByteDance, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, Depop, Stripe, PayPal, Etsy, or eBay. All trademarks belong to their respective owners.</p>
 
         <h2>4. Limitation of Liability</h2>
         <p>This service is provided "as is" without warranties of any kind. By using ${SITE.name}, you agree that we are not liable for any pricing errors, lost profits, or business decisions made using estimates from these tools.</p>

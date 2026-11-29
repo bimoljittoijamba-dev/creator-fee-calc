@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { SITE, PLATFORMS } from './platforms.js';
+import { comparePlatforms } from './assets/calculators.js';
 import { BLOG_POSTS } from './blog.js';
 import { STATIC_PAGES } from './pages.js';
 
@@ -56,6 +57,26 @@ const PLATFORM_ICONS = {
     fg: '#b91c1c',
     svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>',
   },
+  stripe: {
+    bg: 'rgba(99, 91, 255, 0.13)',
+    fg: '#635bff',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>',
+  },
+  paypal: {
+    bg: 'rgba(0, 112, 243, 0.13)',
+    fg: '#003087',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21 4 3h9a4 4 0 0 1 0 8H8"/><path d="m10 11-2 10"/></svg>',
+  },
+  etsy: {
+    bg: 'rgba(241, 112, 33, 0.13)',
+    fg: '#ea580c',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 0 1 2-2h9a3 3 0 0 1 2 5.2A3 3 0 0 1 16 14H9"/><path d="M8 21h9"/></svg>',
+  },
+  ebay: {
+    bg: 'rgba(65, 105, 225, 0.13)',
+    fg: '#1d4ed8',
+    svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 8 4l5 13"/><path d="M4.5 13h7"/><path d="M15 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M18 17h3"/></svg>',
+  },
 };
 
 function renderBrandMark() {
@@ -74,10 +95,10 @@ function renderBrandWordmark() {
 
 function renderAdSlot() {
   return `
-    <aside class="ad-slot" aria-label="Sponsored">
+    <aside class="ad-slot" data-ad-slot aria-label="Advertisement">
       <div class="ad-slot-label">Sponsored</div>
-      <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/1a50ad574c17d451d5e1de60aab313bd"></script>
-      <div id="container-1a50ad574c17d451d5e1de60aab313bd"></div>
+      <div id="container-1a50ad574c17d451d5e1de60aab313bd" data-ad-container></div>
+      <script async data-cfasync="false" src="https://bauval.org/21/1a50ad574c17d451d5e1de60aab313bd"></script>
     </aside>`;
 }
 
@@ -99,6 +120,31 @@ function escapeHtml(str) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+function slugify(str) {
+  return String(str)
+    .toLowerCase()
+    .replace(/<[^>]*>/g, '')
+    .replace(/&amp;/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function metaText(value, max) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > max * 0.7 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
+function withInputModes(html) {
+  return html.replace(/<input([^>]*type="number"[^>]*)>/g, (_match, attrs) => {
+    if (/\binputmode=/.test(attrs)) return `<input${attrs}>`;
+    const mode = /step="1"/.test(attrs) ? 'numeric' : 'decimal';
+    return `<input${attrs} inputmode="${mode}">`;
+  });
 }
 
 function ensureCleanDir(dir) {
@@ -124,45 +170,51 @@ const ASSET_HASH = crypto
   .digest('hex')
   .slice(0, 8);
 
-function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks, bodyHtml, activeSlug = '' }) {
-  const navItems = [
-    { label: 'Compare', href: `${prefix}`, slug: '' },
-    ...PLATFORMS.map((p) => ({
-      label: p.shortName,
-      href: `${prefix}${p.slug}/`,
-      slug: p.slug,
-    })),
-  ];
+function layout({
+  title,
+  description,
+  pageId,
+  prefix,
+  canonicalUrl,
+  jsonLdBlocks,
+  bodyHtml,
+  activeSlug = '',
+  reading = false,
+  ogType = 'website',
+}) {
+  const chipHtml = [
+    `<a class="chip" href="${prefix}"${activeSlug === '' ? ' aria-current="page"' : ''}>Compare</a>`,
+    ...PLATFORMS.map(
+      (p) =>
+        `<a class="chip" href="${prefix}${p.slug}/"${
+          activeSlug === p.slug ? ' aria-current="page"' : ''
+        }>${escapeHtml(p.shortName)}</a>`
+    ),
+  ].join('');
 
-  const navHtml = navItems
-    .map(
-      (item) =>
-        `<a href="${item.href}"${item.slug === activeSlug ? ' class="active" aria-current="page"' : ''}>${escapeHtml(
-          item.label
-        )}</a>`
-    )
-    .join('');
-
-  const extraNav = `
-    <span class="nav-sep" aria-hidden="true"></span>
-    <a href="${prefix}blog/"${activeSlug === 'blog' ? ' class="active" aria-current="page"' : ''}>Blog</a>
-    <a href="${prefix}about/"${activeSlug === 'about' ? ' class="active" aria-current="page"' : ''}>About</a>
-  `;
+  const desktopCalcLinks = PLATFORMS.map(
+    (p) =>
+      `<a href="${prefix}${p.slug}/"${
+        activeSlug === p.slug ? ' aria-current="page"' : ''
+      }>${escapeHtml(p.shortName)}</a>`
+  ).join('');
 
   const calcFooterLinks = PLATFORMS.map(
     (p) => `<li><a href="${prefix}${p.slug}/">${escapeHtml(p.shortName)} Calculator</a></li>`
   ).join('');
 
   const blogFooterLinks = BLOG_POSTS.map(
-    (b) => `<li><a href="${prefix}blog/${b.slug}/">${escapeHtml(b.title.split(':')[0])}</a></li>`
+    (b) => `<li><a href="${prefix}blog/${b.slug}/">${escapeHtml(b.navLabel || b.category)}</a></li>`
   ).join('');
 
   const legalFooterLinks = STATIC_PAGES.map(
     (pg) => `<li><a href="${prefix}${pg.slug}/">${escapeHtml(pg.navLabel)}</a></li>`
   ).join('');
 
-  const canonicalTag = canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : '';
-  const ogUrlTag = canonicalUrl ? `<meta property="og:url" content="${escapeHtml(canonicalUrl)}">` : '';
+  const seoTitle = metaText(escapeHtml(title), 60);
+  const seoDescription = metaText(escapeHtml(description), 160);
+  const canonicalTag = `<link rel="canonical" href="${escapeHtml(canonicalUrl || `${SITE.url}/`)}">`;
+  const ogUrlTag = `<meta property="og:url" content="${escapeHtml(canonicalUrl || `${SITE.url}/`)}">`;
   const schemas = jsonLdBlocks
     .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`)
     .join('\n  ');
@@ -171,81 +223,87 @@ function layout({ title, description, pageId, prefix, canonicalUrl, jsonLdBlocks
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(title)}</title>
-  <meta name="description" content="${escapeHtml(description)}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${seoTitle}</title>
+  <meta name="description" content="${seoDescription}">
   <meta name="robots" content="index, follow">
   <meta name="google-site-verification" content="O_RGbtdpmLUhPVRZ_Ca-tANBPKnjivEP5a0QqiAmvz4">
   <meta name="msvalidate.01" content="14E7987DEECF73D89D29F37E377C76F0">
   ${canonicalTag}
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="${escapeHtml(title)}">
-  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:type" content="${ogType}">
+  <meta property="og:title" content="${seoTitle}">
+  <meta property="og:description" content="${seoDescription}">
+  <meta property="og:image" content="${escapeHtml(SITE.ogImage)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   ${ogUrlTag}
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="${escapeHtml(title)}">
-  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${seoTitle}">
+  <meta name="twitter:description" content="${seoDescription}">
+  <meta name="twitter:image" content="${escapeHtml(SITE.ogImage)}">
   <link rel="icon" type="image/svg+xml" href="${prefix}assets/favicon.svg">
   <link rel="stylesheet" href="${prefix}assets/styles.css?v=${ASSET_HASH}">
   <script>try{var t=localStorage.getItem('cfc-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   ${schemas}
 </head>
 <body data-page="${escapeHtml(pageId)}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="${prefix}">
         ${renderBrandMark()}
         ${renderBrandWordmark()}
-        <span class="brand-badge">${SITE.year}</span>
       </a>
-      <nav class="nav-links" aria-label="Primary Navigation">
-        ${navHtml}
-        ${extraNav}
+      <nav class="nav-desktop" aria-label="Primary Navigation">
+        <a href="${prefix}"${activeSlug === '' ? ' aria-current="page"' : ''}>Compare</a>
+        <details class="nav-dropdown">
+          <summary>Calculators</summary>
+          <div class="dropdown-panel">${desktopCalcLinks}</div>
+        </details>
+        <a href="${prefix}blog/"${activeSlug === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
+        <a href="${prefix}about/"${activeSlug === 'about' ? ' aria-current="page"' : ''}>About</a>
       </nav>
-      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark mode</button>
+      <button id="theme-toggle" class="theme-btn" type="button">Dark mode</button>
     </div>
   </header>
 
-  <main class="container">
+  <nav class="chip-nav" aria-label="Calculator shortcuts">
+    <div class="chip-row">${chipHtml}</div>
+  </nav>
+
+  <main class="container${reading ? ' reading' : ''}" id="main-content">
     ${bodyHtml}
+    ${renderAdSlot()}
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-columns">
-        <div class="footer-col">
-          <a class="brand" href="${prefix}" style="margin-bottom:10px;">
-            ${renderBrandMark()}
-            ${renderBrandWordmark()}
-          </a>
-          <p style="margin:8px 0 0;max-width:34ch;">
-            Free ${SITE.year} creator &amp; marketplace fee calculators. Runs 100% locally in your browser with zero tracking or sign-ups.
-          </p>
-        </div>
-        <div class="footer-col">
-          <h3>Calculators</h3>
-          <ul>
-            <li><a href="${prefix}">Side-by-Side Comparison</a></li>
-            ${calcFooterLinks}
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>SEO Guides</h3>
-          <ul>
-            <li><a href="${prefix}blog/">All Guides &amp; Blog</a></li>
-            ${blogFooterLinks}
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>Company &amp; Legal</h3>
-          <ul>
-            ${legalFooterLinks}
-          </ul>
-        </div>
+      <div class="footer-brand">
+        <a class="brand" href="${prefix}">
+          ${renderBrandMark()}
+          ${renderBrandWordmark()}
+        </a>
+        <p>Fee and profit calculators for creators, sellers and independent merchants.</p>
       </div>
+      <div class="footer-accordions">
+        <details class="footer-group">
+          <summary>Calculators</summary>
+          <div><ul><li><a href="${prefix}">Compare all platforms</a></li>${calcFooterLinks}</ul></div>
+        </details>
+        <details class="footer-group">
+          <summary>Guides</summary>
+          <div><ul><li><a href="${prefix}blog/">All articles</a></li>${blogFooterLinks}</ul></div>
+        </details>
+        <details class="footer-group">
+          <summary>Company &amp; legal</summary>
+          <div><ul>${legalFooterLinks}</ul></div>
+        </details>
+      </div>
+      <p class="footer-note">Calculations run in your browser. Nothing you enter is sent to a server. Found a wrong fee? <a href="${prefix}contact/">Tell us</a>.</p>
       <div class="footer-bottom">
-        <span>&copy; ${SITE.year} ${SITE.name}. Independent fee estimation tools.</span>
-        <span>Not affiliated with TikTok, Whop, Skool, Patreon, Whatnot, or Vinted.</span>
+        <span>&copy; ${SITE.name}. Independent fee estimation tools.</span>
+        <span>Not affiliated with TikTok, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, Depop, Stripe, PayPal, Etsy or eBay.</span>
       </div>
     </div>
   </footer>
@@ -261,9 +319,9 @@ function renderPresets(presets) {
     ${presets
       .map(
         (p) =>
-          `<button type="button" class="preset-btn" data-preset='${escapeHtml(JSON.stringify(p.values))}'>${escapeHtml(
-            p.label
-          )}</button>`
+          `<button type="button" class="preset-btn" aria-pressed="false" data-preset='${escapeHtml(
+            JSON.stringify(p.values)
+          )}'>${escapeHtml(p.label)}</button>`
       )
       .join('')}
   </div>`;
@@ -427,7 +485,7 @@ function renderPlatformForm(platform) {
               <option value="10" selected>Standard (10% — Post-Aug 2025)</option>
               <option value="5">Legacy Lite (5%)</option>
               <option value="8">Legacy Pro (8%)</option>
-              <option value="12">Legacy Premium (12%)</option>
+              <option value="11">Legacy Premium (11%)</option>
             </select>
           </div>
           <div class="field">
@@ -612,7 +670,7 @@ function renderPlatformForm(platform) {
               <option value="direct" selected>Direct Link (10% + $0.50 + Processing)</option>
               <option value="direct_20k">Direct $20k+/mo Tier (5% + $0.50 + Processing)</option>
               <option value="discover">Gumroad Discover Marketplace (30% All-In)</option>
-              <option value="mobile_app">Mobile App Purchase (40% All-In)</option>
+              <option value="mobile_app">Mobile app sale (40% estimate — verify store fees)</option>
             </select>
           </div>
           <div class="field">
@@ -640,6 +698,7 @@ function renderPlatformForm(platform) {
             <select id="dp-region" name="region">
               <option value="us" selected>United States (0% fee + 3.3% + $0.45)</option>
               <option value="uk">United Kingdom (0% fee + 2.9% + £0.30)</option>
+              <option value="au">Australia (0% fee + 2.6% + A$0.30)</option>
               <option value="other">Other Regions (10% fee + 2.9% + $0.30)</option>
             </select>
           </div>
@@ -681,6 +740,210 @@ function renderPlatformForm(platform) {
           <label class="toggle-row full">
             <input type="checkbox" name="boosted">
             <span>Sold via Boosted Listing (+12% fee on item price)</span>
+          </label>
+        </form>`;
+
+    case 'stripe':
+      return `
+        ${renderPresets(platform.presets)}
+        <form id="calc-form" class="form-grid">
+          <div class="field">
+            <label for="st-amount">Payment Amount</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="st-amount" name="amount" type="number" step="0.01" min="0" value="49" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="st-sales">Payments Per Month</label>
+            <input id="st-sales" name="monthlySales" type="number" step="1" min="0" value="30">
+          </div>
+          <div class="field">
+            <label for="st-method">Payment Method</label>
+            <select id="st-method" name="paymentMethod">
+              <option value="card" selected>Online Card (2.9% + $0.30)</option>
+              <option value="in_person">In-Person Card (2.7% + $0.05)</option>
+              <option value="ach">ACH Direct Debit (0.8%, max $5)</option>
+            </select>
+          </div>
+          <label class="toggle-row full">
+            <input type="checkbox" name="international">
+            <span>International Card (+1.5%, card payments only)</span>
+          </label>
+          <label class="toggle-row full">
+            <input type="checkbox" name="currencyConvert">
+            <span>Currency Conversion (+1.0%, card payments only)</span>
+          </label>
+        </form>`;
+
+    case 'paypal':
+      return `
+        ${renderPresets(platform.presets)}
+        <form id="calc-form" class="form-grid">
+          <div class="field">
+            <label for="pp-amount">Payment Amount</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="pp-amount" name="amount" type="number" step="0.01" min="0" value="49" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="pp-sales">Payments Per Month</label>
+            <input id="pp-sales" name="monthlySales" type="number" step="1" min="0" value="30">
+          </div>
+          <div class="field">
+            <label for="pp-method">Payment Method</label>
+            <select id="pp-method" name="paymentMethod">
+              <option value="card" selected>Card Processing (from 2.89% + $0.29)</option>
+              <option value="paypal">PayPal / Venmo (3.49% + $0.49)</option>
+              <option value="paylater">Pay Later (4.99% + $0.49)</option>
+              <option value="apple_pay">Apple Pay (2.99% + $0.49)</option>
+            </select>
+          </div>
+          <div class="callout">
+            PayPal publishes its card rate as "starting at" 2.89% + $0.29. Your negotiated rate may differ by volume — check the official fee page linked above.
+          </div>
+        </form>`;
+
+    case 'etsy':
+      return `
+        ${renderPresets(platform.presets)}
+        <form id="calc-form" class="form-grid">
+          <div class="field">
+            <label for="et-price">Item Listing Price</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="et-price" name="itemPrice" type="number" step="0.5" min="0" value="49" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="et-sales">Orders Per Month</label>
+            <input id="et-sales" name="monthlySales" type="number" step="1" min="0" value="30">
+          </div>
+          <div class="field">
+            <label for="et-ship">Buyer Shipping Charged</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="et-ship" name="buyerShipping" type="number" step="0.1" min="0" value="0" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="et-tax">Sales Tax Collected</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="et-tax" name="salesTax" type="number" step="0.1" min="0" value="0" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="et-gift">Gift Wrap Charged</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="et-gift" name="giftWrap" type="number" step="0.1" min="0" value="0" class="has-prefix">
+            </div>
+          </div>
+          <div class="field full">
+            <label for="et-ads">Offsite Ads Attribution</label>
+            <select id="et-ads" name="offsiteAds">
+              <option value="none" selected>None (not attributed to Offsite Ads)</option>
+              <option value="standard">15% — shop under $10k trailing sales</option>
+              <option value="discounted">12% — shop at or above $10k trailing sales</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="et-cogs">Item Cost (COGS)</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="et-cogs" name="cogs" type="number" step="0.5" min="0" value="12" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="et-seller-ship">Seller Shipping / Packaging</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="et-seller-ship" name="sellerShipping" type="number" step="0.1" min="0" value="0" class="has-prefix">
+            </div>
+          </div>
+          <label class="toggle-row full">
+            <input type="checkbox" name="includeListingFee">
+            <span>Include $0.20 listing fee per order (listings renew every 4 months)</span>
+          </label>
+          <label class="toggle-row full">
+            <input type="checkbox" name="currencyConvert">
+            <span>Currency conversion required (+2.5% of order total)</span>
+          </label>
+        </form>`;
+
+    case 'ebay':
+      return `
+        ${renderPresets(platform.presets)}
+        <form id="calc-form" class="form-grid">
+          <div class="field">
+            <label for="eb-price">Item Price</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="eb-price" name="itemPrice" type="number" step="0.5" min="0" value="49" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="eb-sales">Orders Per Month</label>
+            <input id="eb-sales" name="monthlySales" type="number" step="1" min="0" value="30">
+          </div>
+          <div class="field">
+            <label for="eb-ship">Buyer Shipping Charged</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="eb-ship" name="buyerShipping" type="number" step="0.1" min="0" value="0" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="eb-tax">Sales Tax Collected</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="eb-tax" name="salesTax" type="number" step="0.1" min="0" value="0" class="has-prefix">
+            </div>
+          </div>
+          <div class="field full">
+            <label for="eb-category">Item Category</label>
+            <select id="eb-category" name="category">
+              <option value="most" selected>Most Categories (13.6% + $0.40)</option>
+              <option value="media">Books, Movies &amp; Music (15.3% + $0.40)</option>
+              <option value="collectibles">Comics &amp; Trading Cards (13.25% + $0.40)</option>
+              <option value="sneakers">Athletic Shoes (8% at $150+, else 13.6%)</option>
+              <option value="jewelry">Jewelry (15% to $5,000, then 9%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eb-ad-rate">Promoted Listing Ad Rate <small>Optional</small></label>
+            <div class="input-wrap">
+              <input id="eb-ad-rate" name="adRatePct" type="number" step="0.5" min="0" max="100" value="0" class="has-suffix">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="eb-cogs">Item Cost (COGS)</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="eb-cogs" name="cogs" type="number" step="0.5" min="0" value="15" class="has-prefix">
+            </div>
+          </div>
+          <div class="field">
+            <label for="eb-seller-ship">Seller Shipping / Packaging</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="eb-seller-ship" name="sellerShipping" type="number" step="0.1" min="0" value="0" class="has-prefix">
+            </div>
+          </div>
+          <label class="toggle-row full">
+            <input type="checkbox" name="international">
+            <span>International buyer or delivery address (+1.65%)</span>
+          </label>
+          <label class="toggle-row full">
+            <input type="checkbox" name="includeInsertion">
+            <span>Include $0.35 insertion fee per listing (after 250 free/month)</span>
+          </label>
+          <label class="toggle-row full">
+            <input type="checkbox" name="currencyConvert">
+            <span>eBay currency conversion required (+3%)</span>
           </label>
         </form>`;
   }
@@ -755,6 +1018,37 @@ function renderPlatformOutput(platform) {
       ['Payout Before COGS', 'out-payout', ''],
       ['Final Net Profit', 'out-net', 'val-net', true],
     ],
+    stripe: [
+      ['Gross Monthly Payments', 'out-gross', ''],
+      ['Fee Per Payment', 'out-per-sale-fee', 'val-fee'],
+      ['Monthly Processing Fees', 'out-processing-monthly', 'val-fee'],
+      ['Net Monthly Take-Home', 'out-net-monthly', 'val-net', true],
+    ],
+    paypal: [
+      ['Gross Monthly Payments', 'out-gross', ''],
+      ['Fee Per Payment', 'out-per-sale-fee', 'val-fee'],
+      ['Monthly Processing Fees', 'out-processing-monthly', 'val-fee'],
+      ['Net Monthly Take-Home', 'out-net-monthly', 'val-net', true],
+    ],
+    etsy: [
+      ['Gross Monthly Sales', 'out-gross', ''],
+      ['Etsy Transaction Fee (6.5%)', 'out-transaction', 'val-fee'],
+      ['Payment Processing (3% + $0.25)', 'out-processing', 'val-fee'],
+      ['Offsite Ads Fee', 'out-offsite', 'val-fee'],
+      ['Listing &amp; FX Fees', 'out-other', 'val-fee'],
+      ['COGS + Seller Shipping', 'out-costs', 'val-fee'],
+      ['Net Monthly Take-Home', 'out-net', 'val-net', true],
+    ],
+    ebay: [
+      ['Gross Monthly Sales', 'out-gross', ''],
+      ['Final Value Fee', 'out-final-value', 'val-fee'],
+      ['Per-Order Fees', 'out-per-order', 'val-fee'],
+      ['International Fee (1.65%)', 'out-international', 'val-fee'],
+      ['Promoted Listing Ads', 'out-ads', 'val-fee'],
+      ['Insertion &amp; FX Fees', 'out-other', 'val-fee'],
+      ['COGS + Seller Shipping', 'out-costs', 'val-fee'],
+      ['Net Monthly Take-Home', 'out-net', 'val-net', true],
+    ],
   };
 
   const legendLabels = {
@@ -767,6 +1061,10 @@ function renderPlatformOutput(platform) {
     'ko-fi': ['Net Take-Home', 'Ko-fi / Gold', 'Processing', ''],
     gumroad: ['Net Take-Home', 'Gumroad Fee', 'Processing', ''],
     depop: ['Net Profit', 'Commission / Boost', 'Processing', 'COGS / Pack'],
+    stripe: ['Net Take-Home', 'Processing Fees', '', ''],
+    paypal: ['Net Take-Home', 'Processing Fees', '', ''],
+    etsy: ['Net Take-Home', 'Etsy Fees', 'Processing', 'COGS / Ship'],
+    ebay: ['Net Take-Home', 'Final Value / Ads', 'Intl / FX', 'COGS / Ship'],
   }[platform.id];
 
   const kpiTitles = {
@@ -779,6 +1077,10 @@ function renderPlatformOutput(platform) {
     'ko-fi': 'Net Monthly Take-Home',
     gumroad: 'Net Monthly Take-Home',
     depop: 'Net Profit Per Sale',
+    stripe: 'Estimated Monthly Take-Home',
+    paypal: 'Estimated Monthly Take-Home',
+    etsy: 'Net Monthly Take-Home',
+    ebay: 'Net Monthly Take-Home',
   };
 
   const rowsHtml = rowsById[platform.id]
@@ -814,12 +1116,13 @@ function renderPlatformOutput(platform) {
   return `
     <div class="kpi-hero">
       <div id="kpi-label" class="kpi-label">${escapeHtml(kpiTitles[platform.id])}</div>
-      <div id="kpi-main" class="kpi-value tabular">$0.00</div>
+      <div id="kpi-main" class="kpi-value tabular" aria-live="polite">$0.00</div>
       <div id="kpi-sub" class="kpi-sub">Calculating...</div>
+      <div id="kpi-status" class="kpi-status" aria-live="polite"></div>
     </div>
 
     <div class="bar-wrap">
-      <div class="stacked-bar" aria-hidden="true">
+      <div class="progress" aria-hidden="true">
         ${barSegIds
           .map((id, i) => `<div id="${id}" class="bar-seg ${['bar-net', 'bar-platform', 'bar-processing', 'bar-extra'][i]}" style="width:0%"></div>`)
           .join('')}
@@ -832,8 +1135,9 @@ function renderPlatformOutput(platform) {
 
     <div class="actions-row">
       <button id="copy-summary-btn" type="button" class="btn-secondary">Copy Breakdown</button>
-      <button id="copy-link-btn" type="button" class="btn-secondary">Copy Share Link</button>
+      <button id="copy-link-btn" type="button" class="btn-secondary">Copy shareable link</button>
       <button id="reset-btn" type="button" class="btn-secondary">Reset</button>
+      <a id="compare-link" class="btn-ghost" href="../#price=49&qty=30">Compare with other platforms →</a>
     </div>`;
 }
 
@@ -841,21 +1145,18 @@ function renderPlatformCards(platforms, prefix) {
   return platforms
     .map((p) => {
       const icon = PLATFORM_ICONS[p.id] || {
-        bg: 'var(--primary-soft)',
-        fg: 'var(--primary)',
+        bg: 'var(--brand-bg)',
+        fg: 'var(--brand)',
         svg: 'CF',
       };
       return `
-    <a class="platform-card" href="${prefix}${p.slug}/">
-      <div>
-        <div class="card-head-row">
-          <span class="platform-icon" style="--icon-bg:${icon.bg};--icon-fg:${icon.fg}" aria-hidden="true">${icon.svg}</span>
-          <span class="tag">${escapeHtml(p.tag)}</span>
-        </div>
-        <h2>${escapeHtml(p.shortName)} Fee Calculator</h2>
-        <p>${escapeHtml(p.description)}</p>
-      </div>
-      <span class="platform-rate">${escapeHtml(p.rateHeadline)} →</span>
+    <a class="platform-row" href="${prefix}${p.slug}/">
+      <span class="icon-tile" style="--icon-bg:${icon.bg};--icon-fg:${icon.fg}" aria-hidden="true">${icon.svg}</span>
+      <span class="row-main">
+        <span class="row-title">${escapeHtml(p.shortName)} Fee Calculator</span>
+        <span class="row-fee">${escapeHtml(p.keyFee)}</span>
+      </span>
+      <span class="row-arrow" aria-hidden="true">→</span>
     </a>`;
     })
     .join('');
@@ -865,16 +1166,13 @@ function renderBlogCards(posts, prefix) {
   return posts
     .map(
       (b) => `
-    <a class="blog-card" href="${prefix}blog/${b.slug}/">
-      <div>
-        <div class="card-head-row">
-          <span class="tag">${escapeHtml(b.category)}</span>
-          <small style="color:var(--text-soft);font-weight:600;">${escapeHtml(b.readTime)}</small>
-        </div>
-        <h2>${escapeHtml(b.title)}</h2>
-        <p>${escapeHtml(b.excerpt)}</p>
-      </div>
-      <span class="platform-rate">Read Guide →</span>
+    <a class="blog-row" href="${prefix}blog/${b.slug}/">
+      <span class="row-main">
+        <span class="blog-meta">${escapeHtml(b.category)} · ${escapeHtml(b.readTime)}</span>
+        <span class="blog-title">${escapeHtml(b.title)}</span>
+        <span class="blog-blurb">${escapeHtml(b.excerpt)}</span>
+      </span>
+      <span class="row-arrow" aria-hidden="true">→</span>
     </a>`
     )
     .join('');
@@ -896,7 +1194,7 @@ function buildPlatformPage(platform, baseUrl) {
 
   const appSchema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: platform.title,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'Web',
@@ -932,6 +1230,8 @@ function buildPlatformPage(platform, baseUrl) {
     prefix
   );
 
+  const relatedGuide = BLOG_POSTS.find((b) => b.slug === platform.relatedGuide);
+
   const bodyHtml = `
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="../">${SITE.name}</a>
@@ -940,44 +1240,47 @@ function buildPlatformPage(platform, baseUrl) {
     </nav>
 
     <section class="hero">
-      <span class="hero-eyebrow">${escapeHtml(platform.tag)} · ${SITE.year} Verified Rates</span>
       <h1>${escapeHtml(platform.h1)}</h1>
-      <p>${escapeHtml(platform.subtitle)}</p>
-      <div class="meta-pills">
-        ${platform.pills.map((pill) => `<span class="meta-pill">${escapeHtml(pill)}</span>`).join('')}
-      </div>
+      <p class="subtext">${escapeHtml(platform.subtitle)}</p>
+      <p class="verification-line">2027 estimate · based on current published fees · Last checked: ${SITE.lastChecked}. <a href="${escapeHtml(
+        platform.feeUrl
+      )}" target="_blank" rel="noopener">Official fee page</a> · <a href="../contact/">Report a wrong fee</a></p>
+      <p class="verification-line">${escapeHtml(SITE.noChangesNote)}</p>
     </section>
 
-    <section class="calc-grid" aria-label="Interactive Fee Calculator">
+    <section class="calc-grid" aria-label="Interactive fee calculator">
       <div class="card">
-        <div class="card-title">
-          <span>Configure Inputs</span>
-          <span class="tag">${escapeHtml(platform.shortName)} ${SITE.year}</span>
-        </div>
-        ${renderPlatformForm(platform)}
+        <div class="card-title"><span>Inputs</span><span class="pill">Instant recalculation</span></div>
+        ${withInputModes(renderPlatformForm(platform))}
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>Payout Breakdown</span>
-          <span class="tag">Instant</span>
-        </div>
+      <div class="results-card">
+        <div class="card-title"><span>Your result</span><span class="pill">Net payout first</span></div>
         ${renderPlatformOutput(platform)}
       </div>
     </section>
 
-    ${renderAdSlot()}
+    <section class="content-section">
+      <details class="accordion">
+        <summary>How this is calculated</summary>
+        <div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Fee component</th><th>Rule / formula</th></tr>
+              </thead>
+              <tbody>${formulaRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
 
     <section class="content-section">
-      <h2>${escapeHtml(platform.shortName)} ${SITE.year} Fee Formula</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Fee Component</th><th>${SITE.year} Rule / Formula</th></tr>
-          </thead>
-          <tbody>${formulaRowsHtml}</tbody>
-        </table>
-      </div>
+      <div class="section-header"><h2>Related guide</h2></div>
+      <a class="btn-secondary" href="../blog/${platform.relatedGuide}/">Read: ${escapeHtml(
+        relatedGuide ? relatedGuide.title : 'platform fee guide'
+      )} →</a>
     </section>
 
     <section class="content-section">
@@ -986,8 +1289,8 @@ function buildPlatformPage(platform, baseUrl) {
     </section>
 
     <section class="content-section">
-      <h2>Other Creator &amp; Marketplace Calculators</h2>
-      <div class="hub-cards">${otherToolsHtml}</div>
+      <div class="section-header"><h2>More calculators</h2></div>
+      <div class="hub-rows">${otherToolsHtml}</div>
     </section>`;
 
   return layout({
@@ -1002,25 +1305,78 @@ function buildPlatformPage(platform, baseUrl) {
   });
 }
 
+const MONEY_FMT = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function money(value) {
+  const n = Number(value) || 0;
+  return `${n < 0 ? '-' : ''}$${MONEY_FMT.format(Math.abs(n))}`;
+}
+
+function renderBestCard(rows) {
+  const best = rows[0];
+  if (!best) return '<div id="best-card" class="best-card" aria-live="polite"></div>';
+  return `
+    <div id="best-card" class="best-card" aria-live="polite">
+      <span class="best-label">✓ Best net payout</span>
+      <div id="best-value" class="best-value">${money(best.monthlyNet)}/mo</div>
+      <div id="best-meta" class="best-meta">${escapeHtml(best.name)} · ${best.keptPct.toFixed(1)}% of gross kept</div>
+    </div>`;
+}
+
+function renderCompareCards(rows) {
+  const top = Math.max(0, rows[0]?.monthlyNet || 0);
+  return rows
+    .map(
+      (r, i) => `
+      <a class="compare-card${i >= 3 ? ' is-hidden' : ''}" href="./${r.slug}" data-compare-card>
+        <span class="compare-name">${escapeHtml(r.name)}</span>
+        <span class="compare-net tabular" data-net>${money(r.monthlyNet)}</span>
+        <span class="compare-bar" aria-hidden="true"><span style="width:${top > 0 ? Math.max(0, (r.monthlyNet / top) * 100) : 0}%"></span></span>
+        <span class="compare-meta">${r.itemOnly ? 'item only · ' : ''}${money(r.feePerSale)} fee/sale · ${money(r.netPerSale)} net/sale</span>
+      </a>`
+    )
+    .join('');
+}
+
+function renderCompareRows(rows) {
+  return rows
+    .map(
+      (r) => `
+      <tr>
+        <td>
+          <a href="./${r.slug}"><strong>${escapeHtml(r.name)}</strong></a>
+          ${r.itemOnly ? '<span class="badge item-only">item only</span>' : ''}
+          <br><small class="compare-rule">${escapeHtml(r.ruleSummary)}</small>
+        </td>
+        <td class="tabular">${money(r.feePerSale)}</td>
+        <td class="tabular">${r.effectiveFeePct.toFixed(1)}%</td>
+        <td class="tabular"><strong>${money(r.netPerSale)}</strong></td>
+        <td class="tabular"><strong>${money(r.monthlyNet)}</strong></td>
+      </tr>`
+    )
+    .join('');
+}
+
 function buildHubPage(baseUrl) {
   const canonicalUrl = baseUrl ? `${baseUrl}/` : '';
   const hubFaqs = [
     {
       q: 'Which creator platform has the lowest fees in 2027?',
-      a: 'For zero-fee physical resale, Vinted charges 0% to private sellers. For digital products and memberships, Whop ($0/mo + 2.7% + $0.30) is cheapest under ~$1,268/mo, while Skool Pro ($99/mo + 2.9% + $0.30) becomes very competitive as revenue scales.',
+      a: "There's no single cheapest platform. It depends on your price and volume. Vinted charges private sellers a 0% seller fee, and Whop (2.7% + $0.30 per card sale, no monthly fee) is usually the lowest-cost option for digital products and communities. On Skool, Pro ($99/mo + 2.9% + $0.30) beats Hobby ($9/mo + 10% + $0.30) once you pass about $1,268/month in revenue.",
     },
     {
       q: 'Are these 2027 fee formulas up to date?',
-      a: 'Yes. Each calculator reflects current fee rules including Patreon’s 10% Standard plan, Skool’s Hobby vs Pro tiers, Whop’s 2.7% + $0.30 card fee, TikTok Shop US (6%) and UK (9%) referral rates, Whatnot’s split item-vs-total order math, and Vinted’s 0% seller structure.',
+      a: `They are 2027 estimates based on each platform's current published fees. Last checked: ${SITE.lastChecked}. No 2027 changes have been announced yet. Always confirm rates in your platform dashboard before pricing.`,
     },
     {
       q: 'Does this site require an account or send data to a server?',
-      a: 'No. Every calculator runs 100% locally in your browser with zero logins, zero server calls, and shareable URL parameters.',
+      a: 'No account is required. Calculations run in your browser. Nothing you enter is sent to a server. Shareable links store scenario numbers in the URL hash only.',
     },
   ];
 
+  const defaultRows = comparePlatforms(49, 30);
   const cardsHtml = renderPlatformCards(PLATFORMS, './');
-  const blogCardsHtml = renderBlogCards(BLOG_POSTS, './');
+  const blogCardsHtml = renderBlogCards(BLOG_POSTS.slice(0, 3), './');
 
   const faqHtml = hubFaqs
     .map(
@@ -1034,70 +1390,66 @@ function buildHubPage(baseUrl) {
 
   const bodyHtml = `
     <section class="hero">
-      <span class="hero-eyebrow">Updated for ${SITE.year} Platform Pricing</span>
       <h1>Creator &amp; Commerce Platform Fee Calculators (${SITE.year})</h1>
-      <p>Instant, zero-signup profit &amp; fee calculators for TikTok Shop, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad, and Depop. Compare how much you actually keep side by side.</p>
-      <div class="meta-pills">
-        <span class="meta-pill">9 Dedicated Calculators</span>
-        <span class="meta-pill">${SITE.year} Updated Fee Rules</span>
-        <span class="meta-pill">100% Browser-Only</span>
-      </div>
+      <p class="subtext">See what you actually keep. No sign-up.</p>
+      <p class="verification-line">2027 estimates based on each platform's current published fees · Last checked: ${SITE.lastChecked}</p>
+      <span class="small-badge">Runs in your browser</span>
     </section>
 
-    <section class="card" aria-label="Cross-platform fee comparison">
-      <div class="card-title">
-        <span>Live Platform Comparison Matrix</span>
-        <span class="tag">Side-by-Side</span>
+    <section class="card" aria-labelledby="compare-title">
+      <div class="card-title"><h2 id="compare-title">Compare what you keep</h2></div>
+      <div class="presets" aria-label="Example scenarios">
+        <button type="button" class="preset-btn" aria-pressed="false" data-hub-price="25" data-hub-vol="40">$25 × 40</button>
+        <button type="button" class="preset-btn" aria-pressed="false" data-hub-price="49" data-hub-vol="30">$49 × 30</button>
+        <button type="button" class="preset-btn" aria-pressed="false" data-hub-price="99" data-hub-vol="50">$99 × 50</button>
       </div>
-      <div class="presets">
-        <button type="button" class="preset-btn" data-hub-price="25" data-hub-vol="40">$25 × 40 sales ($1,000/mo)</button>
-        <button type="button" class="preset-btn" data-hub-price="49" data-hub-vol="30">$49 × 30 sales ($1,470/mo)</button>
-        <button type="button" class="preset-btn" data-hub-price="99" data-hub-vol="50">$99 × 50 sales ($4,950/mo)</button>
-      </div>
-      <div class="form-grid" style="margin-bottom:16px">
+      <div class="compare-top">
         <div class="field">
-          <label for="hub-price">Price Per Sale / Membership</label>
+          <label for="hub-price">Price per sale ($)</label>
           <div class="input-wrap">
             <span class="input-prefix">$</span>
-            <input id="hub-price" type="number" step="1" min="0" value="49" class="has-prefix">
+            <input id="hub-price" type="number" step="1" min="0" value="49" inputmode="decimal" class="has-prefix">
           </div>
         </div>
         <div class="field">
-          <label for="hub-volume">Monthly Sales / Members</label>
-          <input id="hub-volume" type="number" step="1" min="1" value="30">
+          <label for="hub-volume">Sales per month</label>
+          <input id="hub-volume" type="number" step="1" min="1" value="30" inputmode="numeric">
         </div>
       </div>
-      <div class="table-wrap">
+      ${renderBestCard(defaultRows)}
+      <div id="compare-cards" class="compare-cards">${renderCompareCards(defaultRows)}</div>
+      <button id="compare-show-all" type="button" class="btn-ghost compare-toggle" aria-expanded="false" aria-controls="compare-cards">Show all ${defaultRows.length} platforms</button>
+      <div class="compare-table-wrap table-wrap">
         <table>
           <thead>
             <tr>
               <th>Platform</th>
-              <th>Fee / Sale</th>
+              <th>Fee / sale</th>
               <th>Effective %</th>
-              <th>Net / Sale</th>
-              <th>Monthly Net</th>
+              <th>Net / sale</th>
+              <th>Monthly net</th>
             </tr>
           </thead>
-          <tbody id="hub-compare-body"></tbody>
+          <tbody id="hub-compare-body">${renderCompareRows(defaultRows)}</tbody>
         </table>
       </div>
-    </section>
-
-    ${renderAdSlot()}
-
-    <section class="content-section">
-      <div class="section-header">
-        <h2>Choose a Dedicated Calculator</h2>
+      <p class="footnote">Estimates for card payments, item price only. Shipping, tax, COGS and FX excluded. See the <a href="./tiktok-shop-fee-calculator/">TikTok Shop</a>, <a href="./whatnot-fee-calculator/">Whatnot</a>, <a href="./depop-fee-calculator/">Depop</a> and <a href="./vinted-fee-calculator/">Vinted</a> calculators for full order math.</p>
+      <div class="actions-row">
+        <button id="hub-copy-link" type="button" class="btn-secondary">Copy shareable link</button>
       </div>
-      <div class="hub-cards">${cardsHtml}</div>
     </section>
 
     <section class="content-section">
+      <div class="section-header"><h2>Choose a Dedicated Calculator</h2></div>
+      <div class="hub-rows">${cardsHtml}</div>
+    </section>
+
+    <section class="content-section">
       <div class="section-header">
-        <h2>${SITE.year} Fee Breakdowns &amp; Guides</h2>
-        <a href="./blog/" class="platform-rate">View all articles →</a>
+        <h2>Latest guides</h2>
+        <a href="./blog/" class="btn-ghost">View all articles →</a>
       </div>
-      <div class="hub-cards">${blogCardsHtml}</div>
+      <div class="blog-rows">${blogCardsHtml}</div>
     </section>
 
     <section class="content-section">
@@ -1124,9 +1476,8 @@ function buildHubPage(baseUrl) {
   };
 
   return layout({
-    title: `${SITE.name} (${SITE.year}) — Creator & Commerce Platform Fee Calculators`,
-    description:
-      'Free 2027 fee and profit calculators for TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted. Compare net creator payouts side by side.',
+    title: `${SITE.name} — Fee Calculators (${SITE.year})`,
+    description: SITE.defaultDescription,
     pageId: 'hub',
     prefix: './',
     canonicalUrl,
@@ -1146,7 +1497,7 @@ function buildBlogIndexPage(baseUrl) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: SITE.name, item: baseUrl ? `${baseUrl}/` : '/' },
-      { '@type': 'ListItem', position: 2, name: 'Blog & Fee Guides', item: canonicalUrl || '/blog/' },
+      { '@type': 'ListItem', position: 2, name: 'Fee Guides', item: canonicalUrl || '/blog/' },
     ],
   };
 
@@ -1154,29 +1505,30 @@ function buildBlogIndexPage(baseUrl) {
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="../">${SITE.name}</a>
       <span>/</span>
-      <span>Blog</span>
+      <span>Guides</span>
     </nav>
 
     <section class="hero">
-      <span class="hero-eyebrow">${SITE.year} Creator &amp; Seller Playbooks</span>
-      <h1>Fee Guides &amp; Profit Math Blog</h1>
-      <p>Clear, data-backed comparisons of TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted pricing rules so you keep more of every sale.</p>
+      <h1>Fee Guides &amp; Profit Math</h1>
+      <p class="subtext">Break-even math and fee comparisons for creator, resale and payment platforms.</p>
+      <p class="verification-line">2027 estimates based on current published fees · Last checked: ${SITE.lastChecked}</p>
     </section>
 
     <section class="content-section">
-      <div class="hub-cards">${cardsHtml}</div>
+      <div class="blog-rows">${cardsHtml}</div>
     </section>`;
 
   return layout({
-    title: `Creator & Marketplace Fee Blog (${SITE.year}) | ${SITE.name}`,
+    title: `Fee Guides (${SITE.year}) | ${SITE.name}`,
     description:
-      'In-depth 2027 guides comparing TikTok Shop, Whop, Skool, Patreon, Whatnot, and Vinted fees, break-even math, and pricing strategies.',
+      'In-depth 2027 fee guides for TikTok Shop, Etsy, eBay, Stripe, PayPal, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad and Depop, with break-even math.',
     pageId: 'blog',
     prefix,
     canonicalUrl,
     jsonLdBlocks: [breadcrumbSchema],
     bodyHtml,
     activeSlug: 'blog',
+    reading: true,
   });
 }
 
@@ -1211,38 +1563,57 @@ function buildBlogPostPage(post, baseUrl) {
     prefix
   );
 
+  const contentHtml = post.contentHtml.replace(/<h2>(.*?)<\/h2>/g, (_match, heading) => {
+    const id = slugify(heading);
+    return `<h2 id="${id}">${heading}</h2>`;
+  });
+  const tocItems = [...contentHtml.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)];
+  const tocHtml =
+    tocItems.length > 1
+      ? `<nav class="toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <ol>${tocItems.map(([, id, heading]) => `<li><a href="#${id}">${heading}</a></li>`).join('')}</ol>
+      </nav>`
+      : '';
+
+  const tldrHtml = (post.tldr || []).length
+    ? `<aside class="tldr">
+        <h2>TL;DR</h2>
+        <ul>${post.tldr.map((point) => `<li>${escapeHtml(point)}</li>`).join('')}</ul>
+      </aside>`
+    : '';
+
   const bodyHtml = `
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="../../">${SITE.name}</a>
       <span>/</span>
-      <a href="../">Blog</a>
+      <a href="../">Guides</a>
       <span>/</span>
       <span>${escapeHtml(post.category)}</span>
     </nav>
 
     <section class="hero">
-      <span class="hero-eyebrow">${escapeHtml(post.category)} · ${escapeHtml(post.readTime)}</span>
       <h1>${escapeHtml(post.title)}</h1>
-      <p>${escapeHtml(post.description)}</p>
-      <div class="meta-pills">
-        <span class="meta-pill">Updated ${escapeHtml(post.date)}</span>
-        <span class="meta-pill">${SITE.year} Fee Rules</span>
+      <p class="subtext">${escapeHtml(post.description)}</p>
+      <p class="verification-line">By ${SITE.name} · ${escapeHtml(post.readTime)} read · Last checked: ${SITE.lastChecked}</p>
+      <div class="actions-row" style="margin-top:8px;">
+        <a class="btn-primary" href="../../${post.relatedSlug}/">${escapeHtml(post.relatedLabel)} →</a>
       </div>
     </section>
 
     <article class="prose-card">
-      ${post.contentHtml}
-      <div class="actions-row" style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border);">
+      ${tldrHtml}
+      ${tocHtml}
+      ${contentHtml}
+      <div class="article-actions">
         <a class="btn-primary" href="../../${post.relatedSlug}/">${escapeHtml(post.relatedLabel)} →</a>
-        <a class="btn-secondary" href="../../">Compare All Platforms</a>
+        <a class="btn-secondary" href="../../">Compare what you keep</a>
       </div>
     </article>
 
-    ${renderAdSlot()}
-
     <section class="content-section">
-      <h2>More ${SITE.year} Fee Guides</h2>
-      <div class="hub-cards">${relatedCards}</div>
+      <div class="section-header"><h2>More guides</h2><a class="btn-ghost" href="../">View all articles →</a></div>
+      <div class="blog-rows">${relatedCards}</div>
     </section>`;
 
   return layout({
@@ -1254,6 +1625,8 @@ function buildBlogPostPage(post, baseUrl) {
     jsonLdBlocks: [articleSchema, breadcrumbSchema],
     bodyHtml,
     activeSlug: 'blog',
+    reading: true,
+    ogType: 'article',
   });
 }
 
@@ -1295,6 +1668,7 @@ function buildStaticPage(page, baseUrl) {
     jsonLdBlocks: [breadcrumbSchema],
     bodyHtml,
     activeSlug: page.slug,
+    reading: page.id !== 'contact',
   });
 }
 
@@ -1361,7 +1735,7 @@ function buildHeaders() {
 }
 
 export function build() {
-  const { baseUrl } = parseArgs();
+  const baseUrl = parseArgs().baseUrl || SITE.url;
   ensureCleanDir(DIST);
   copyDir(path.join(ROOT, 'src', 'assets'), path.join(DIST, 'assets'));
 

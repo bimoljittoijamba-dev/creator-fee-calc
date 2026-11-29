@@ -8,6 +8,10 @@ import {
   calculateKofi,
   calculateGumroad,
   calculateDepop,
+  calculateStripe,
+  calculatePayPal,
+  calculateEtsy,
+  calculateEbay,
   comparePlatforms,
 } from './calculators.js';
 
@@ -27,7 +31,19 @@ function pct(value) {
 
 function setText(id, text) {
   const el = document.getElementById(id);
-  if (el) el.textContent = text;
+  if (!el) return;
+  el.textContent = text;
+  if (id === 'kpi-main') {
+    const isNegative = text.trim().startsWith('-');
+    el.classList.toggle('negative', isNegative);
+    const status = document.getElementById('kpi-status');
+    if (status) {
+      status.classList.toggle('negative', isNegative);
+      status.textContent = isNegative ? 'Warning: negative result — fees or costs exceed revenue.' : '';
+    }
+  } else if (id.startsWith('out-') && text.trim().startsWith('-')) {
+    el.classList.add('negative-text');
+  }
 }
 
 function setBar(segments) {
@@ -38,6 +54,58 @@ function setBar(segments) {
     const width = total > 0 ? (Math.max(0, s.value) / total) * 100 : 0;
     el.style.width = `${width.toFixed(2)}%`;
   }
+}
+
+function initChipNav() {
+  const row = document.querySelector('.chip-row');
+  if (!row) return;
+
+  const KEY = 'cfc-chip-scroll';
+  const clamp = (value) => Math.max(0, Math.min(value, row.scrollWidth - row.clientWidth));
+  let raf = 0;
+
+  const save = () => {
+    try {
+      sessionStorage.setItem(KEY, String(row.scrollLeft));
+    } catch {
+      /* Storage may be unavailable; scrolling still works. */
+    }
+  };
+
+  row.addEventListener(
+    'scroll',
+    () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        save();
+      });
+    },
+    { passive: true }
+  );
+
+  const align = () => {
+    const active = row.querySelector('.chip[aria-current="page"]');
+    if (active) {
+      const rowRect = row.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const activeLeft = activeRect.left - rowRect.left + row.scrollLeft;
+      const target = activeLeft - (row.clientWidth - activeRect.width) / 2;
+      row.scrollLeft = clamp(target);
+    } else {
+      let saved = 0;
+      try {
+        saved = Number(sessionStorage.getItem(KEY)) || 0;
+      } catch {
+        saved = 0;
+      }
+      if (Number.isFinite(saved)) row.scrollLeft = clamp(saved);
+    }
+    save();
+  };
+
+  requestAnimationFrame(align);
+  window.addEventListener('load', align, { once: true });
 }
 
 function initTheme() {
@@ -58,8 +126,12 @@ function initTheme() {
   }
 }
 
+function readHashParams() {
+  return new URLSearchParams(window.location.hash.replace(/^#/, ''));
+}
+
 function readParamsIntoForm(form) {
-  const params = new URLSearchParams(window.location.search);
+  const params = readHashParams();
   for (const el of form.elements) {
     if (!el.name || !params.has(el.name)) continue;
     const val = params.get(el.name);
@@ -69,6 +141,39 @@ function readParamsIntoForm(form) {
       el.value = val;
     }
   }
+}
+
+function hashFromForm(form) {
+  const params = new URLSearchParams();
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    params.set(el.name, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value);
+  }
+  const mode = document.querySelector('[data-mode][aria-pressed="true"]');
+  if (mode && !params.has('mode')) params.set('mode', mode.dataset.mode);
+  return params.toString();
+}
+
+function syncHashFromForm(form) {
+  const hash = hashFromForm(form);
+  if (hash === window.location.hash.replace(/^#/, '')) return;
+  window.history.replaceState({}, '', `${window.location.pathname}#${hash}`);
+}
+
+function findFormValue(form, names) {
+  for (const name of names) {
+    const el = form.elements.namedItem(name);
+    if (el && el.value !== '') return el.value;
+  }
+  return '';
+}
+
+function updateCompareLink(form) {
+  const link = document.getElementById('compare-link');
+  if (!link) return;
+  const price = findFormValue(form, ['salePrice', 'memberPrice', 'pledgePrice', 'itemPrice', 'listingPrice', 'amount', 'price']) || '49';
+  const qty = findFormValue(form, ['monthlySales', 'activeMembers', 'patrons', 'monthlyCount']) || '1';
+  link.href = `../#price=${encodeURIComponent(price)}&qty=${encodeURIComponent(qty)}`;
 }
 
 function getFormValues(form) {
@@ -118,13 +223,8 @@ function bindActions(form, getSummaryText) {
 
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
-      const params = new URLSearchParams();
-      for (const el of form.elements) {
-        if (!el.name) continue;
-        params.set(el.name, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value);
-      }
-      const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-      window.history.replaceState({}, '', url);
+      syncHashFromForm(form);
+      const url = `${window.location.origin}${window.location.pathname}${window.location.hash}`;
       try {
         await navigator.clipboard.writeText(url);
         const prev = shareBtn.textContent;
@@ -143,13 +243,23 @@ function bindActions(form, getSummaryText) {
       form.dispatchEvent(new Event('input', { bubbles: true }));
     });
   }
+
+  updateCompareLink(form);
+  const sync = () => {
+    updateCompareLink(form);
+    syncHashFromForm(form);
+  };
+  form.addEventListener('input', sync, { passive: true });
+  form.addEventListener('change', sync, { passive: true });
 }
 
 function initPresets(form, onApply) {
-  document.querySelectorAll('[data-preset]').forEach((btn) => {
+  const buttons = document.querySelectorAll('[data-preset]');
+  buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const values = JSON.parse(btn.getAttribute('data-preset'));
       applyValuesToForm(form, values);
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       if (onApply) onApply(values);
       form.dispatchEvent(new Event('input', { bubbles: true }));
     });
@@ -162,38 +272,105 @@ function initHub() {
   const tbody = document.getElementById('hub-compare-body');
   if (!priceEl || !volEl || !tbody) return;
 
+  const cards = document.getElementById('compare-cards');
+  const bestCard = document.getElementById('best-card');
+  const showAllBtn = document.getElementById('compare-show-all');
+  const copyBtn = document.getElementById('hub-copy-link');
+  const presetBtns = document.querySelectorAll('[data-hub-price]');
+  let showAll = false;
+
+  const hash = readHashParams();
+  if (hash.has('price')) priceEl.value = hash.get('price');
+  if (hash.has('qty')) volEl.value = hash.get('qty');
+
   const render = () => {
     const price = Number(priceEl.value) || 0;
     const vol = Math.max(1, Math.round(Number(volEl.value) || 1));
     const rows = comparePlatforms(price, vol);
+    const best = rows[0];
+
     tbody.innerHTML = rows
       .map(
         (r) => `
       <tr>
-        <td><a href="${r.slug}"><strong>${r.name}</strong></a><br><small style="color:var(--text-soft)">${r.ruleSummary}</small></td>
+        <td>
+          <a href="./${r.slug}"><strong>${r.name}</strong></a>
+          ${r.itemOnly ? '<span class="badge item-only">item only</span>' : ''}
+          <br><small class="compare-rule">${r.ruleSummary}</small>
+        </td>
         <td class="tabular">${fmt(r.feePerSale)}</td>
         <td class="tabular">${pct(r.effectiveFeePct)}</td>
         <td class="tabular"><strong>${fmt(r.netPerSale)}</strong></td>
-        <td class="tabular"><strong style="color:var(--green)">${fmt(r.monthlyNet)}</strong></td>
+        <td class="tabular"><strong>${fmt(r.monthlyNet)}</strong></td>
       </tr>`
       )
       .join('');
+
+    if (bestCard && best) {
+      bestCard.innerHTML = `
+        <span class="best-label">✓ Best net payout</span>
+        <div id="best-value" class="best-value">${fmt(best.monthlyNet)}/mo</div>
+        <div id="best-meta" class="best-meta">${best.name} · ${pct(best.keptPct)} of gross kept</div>`;
+    }
+
+    if (cards) {
+      const top = Math.max(0, best?.monthlyNet || 0);
+      cards.innerHTML = rows
+        .map(
+          (r, i) => `
+        <a class="compare-card${i >= 3 && !showAll ? ' is-hidden' : ''}" href="./${r.slug}" data-compare-card>
+          <span class="compare-name">${r.name}</span>
+          <span class="compare-net tabular" data-net>${fmt(r.monthlyNet)}</span>
+          <span class="compare-bar" aria-hidden="true"><span style="width:${top > 0 ? Math.max(0, (r.monthlyNet / top) * 100) : 0}%"></span></span>
+          <span class="compare-meta">${r.itemOnly ? 'item only · ' : ''}${fmt(r.feePerSale)} fee/sale · ${fmt(r.netPerSale)} net/sale</span>
+        </a>`
+        )
+        .join('');
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.setAttribute(
+        'aria-pressed',
+        String(Number(btn.getAttribute('data-hub-price')) === price && Number(btn.getAttribute('data-hub-vol')) === vol)
+      );
+    });
+
+    window.history.replaceState({}, '', `${window.location.pathname}#price=${encodeURIComponent(priceEl.value)}&qty=${encodeURIComponent(volEl.value)}`);
   };
 
   priceEl.addEventListener('input', render);
   volEl.addEventListener('input', render);
-  document.querySelectorAll('[data-hub-price]').forEach((btn) => {
+  presetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       priceEl.value = btn.getAttribute('data-hub-price');
       volEl.value = btn.getAttribute('data-hub-vol');
       render();
     });
   });
+  showAllBtn?.addEventListener('click', () => {
+    showAll = !showAll;
+    showAllBtn.setAttribute('aria-expanded', String(showAll));
+    const total = document.querySelectorAll('[data-compare-card]').length;
+    showAllBtn.textContent = showAll ? 'Show top 3 platforms' : `Show all ${total} platforms`;
+    render();
+  });
+  copyBtn?.addEventListener('click', async () => {
+    render();
+    const url = `${window.location.origin}${window.location.pathname}${window.location.hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = 'Link Copied!';
+      setTimeout(() => (copyBtn.textContent = prev), 1500);
+    } catch {
+      copyBtn.textContent = 'URL Updated';
+    }
+  });
   render();
 }
 
 function initTikTokShop(form) {
-  let mode = 'forward';
+  let mode = readHashParams().get('mode') === 'reverse' ? 'reverse' : 'forward';
   const modeButtons = document.querySelectorAll('[data-mode]');
   const forwardGroup = document.getElementById('tt-forward-wrap');
   const reverseGroup = document.getElementById('tt-reverse-wrap');
@@ -211,6 +388,7 @@ function initTikTokShop(form) {
       mode = b.dataset.mode;
       syncModeUI();
       render();
+      syncHashFromForm(form);
     });
   });
 
@@ -577,12 +755,131 @@ function initDepop(form) {
   };
 
   initPresets(form, (v) => {
-    const c = v.region === 'uk' ? '£' : '$';
+    const c = v.region === 'uk' ? '£' : v.region === 'au' ? 'A$' : '$';
     document.querySelectorAll('[data-curr]').forEach((el) => (el.textContent = c));
   });
   form.addEventListener('input', render);
   bindActions(form, () =>
     `Depop Summary (${last.currency}): Item ${fmt(last.itemPrice, last.currency)} | Selling -${fmt(last.sellingFee, last.currency)} | Boosted -${fmt(last.boostedFee, last.currency)} | Processing -${fmt(last.processingFee, last.currency)} | Net ${fmt(last.netProfit, last.currency)}`
+  );
+  render();
+}
+
+function initStripe(form) {
+  let last = null;
+  const render = () => {
+    last = calculateStripe(getFormValues(form));
+    setText('kpi-main', fmt(last.netMonthly));
+    document.getElementById('kpi-main')?.classList.toggle('negative', last.netMonthly < 0);
+    setText('kpi-sub', `${fmt(last.netPerSale)} net per payment · ${pct(last.effectiveFeePct)} effective fee`);
+
+    setText('out-gross', fmt(last.grossMonthly));
+    setText('out-per-sale-fee', `-${fmt(last.perSaleFee)}`);
+    setText('out-processing-monthly', `-${fmt(last.processingMonthly)}`);
+    setText('out-net-monthly', fmt(last.netMonthly));
+
+    setBar([
+      { id: 'bar-net', value: last.netMonthly },
+      { id: 'bar-platform', value: last.processingMonthly },
+    ]);
+  };
+
+  initPresets(form);
+  form.addEventListener('input', render);
+  bindActions(form, () =>
+    `Stripe Summary: Gross ${fmt(last.grossMonthly)} | Processing -${fmt(last.processingMonthly)} | Net Take-Home ${fmt(last.netMonthly)} (${pct(last.effectiveFeePct)} total fees)`
+  );
+  render();
+}
+
+function initPayPal(form) {
+  let last = null;
+  const render = () => {
+    last = calculatePayPal(getFormValues(form));
+    setText('kpi-main', fmt(last.netMonthly));
+    document.getElementById('kpi-main')?.classList.toggle('negative', last.netMonthly < 0);
+    setText('kpi-sub', `${fmt(last.netPerSale)} net per payment · ${pct(last.effectiveFeePct)} effective fee`);
+
+    setText('out-gross', fmt(last.grossMonthly));
+    setText('out-per-sale-fee', `-${fmt(last.perSaleFee)}`);
+    setText('out-processing-monthly', `-${fmt(last.processingMonthly)}`);
+    setText('out-net-monthly', fmt(last.netMonthly));
+
+    setBar([
+      { id: 'bar-net', value: last.netMonthly },
+      { id: 'bar-platform', value: last.processingMonthly },
+    ]);
+  };
+
+  initPresets(form);
+  form.addEventListener('input', render);
+  bindActions(form, () =>
+    `PayPal Summary: Gross ${fmt(last.grossMonthly)} | Processing -${fmt(last.processingMonthly)} | Net Take-Home ${fmt(last.netMonthly)} (${pct(last.effectiveFeePct)} total fees)`
+  );
+  render();
+}
+
+function initEtsy(form) {
+  let last = null;
+  const render = () => {
+    last = calculateEtsy(getFormValues(form));
+    setText('kpi-main', fmt(last.netMonthly));
+    document.getElementById('kpi-main')?.classList.toggle('negative', last.netMonthly < 0);
+    setText('kpi-sub', `${fmt(last.netProfitPerSale)} net profit per order · ${pct(last.effectiveFeePct)} effective fees`);
+
+    setText('out-gross', fmt(last.grossMonthly));
+    setText('out-transaction', `-${fmt(last.transactionMonthly)}`);
+    setText('out-processing', `-${fmt(last.processingMonthly)}`);
+    setText('out-offsite', `-${fmt(last.offsiteMonthly)}`);
+    setText('out-other', `-${fmt(last.otherMonthly)}`);
+    setText('out-costs', `-${fmt(last.costsMonthly)}`);
+    setText('out-net', fmt(last.netMonthly));
+
+    setBar([
+      { id: 'bar-net', value: last.netMonthly },
+      { id: 'bar-platform', value: last.transactionMonthly + last.offsiteMonthly + last.listingMonthly },
+      { id: 'bar-processing', value: last.processingMonthly + last.fxMonthly },
+      { id: 'bar-extra', value: last.costsMonthly },
+    ]);
+  };
+
+  initPresets(form);
+  form.addEventListener('input', render);
+  bindActions(form, () =>
+    `Etsy Summary: Gross ${fmt(last.grossMonthly)} | Transaction -${fmt(last.transactionMonthly)} | Processing -${fmt(last.processingMonthly)} | Offsite Ads -${fmt(last.offsiteMonthly)} | Costs -${fmt(last.costsMonthly)} | Net ${fmt(last.netMonthly)} (${pct(last.effectiveFeePct)} fees)`
+  );
+  render();
+}
+
+function initEbay(form) {
+  let last = null;
+  const render = () => {
+    last = calculateEbay(getFormValues(form));
+    setText('kpi-main', fmt(last.netMonthly));
+    document.getElementById('kpi-main')?.classList.toggle('negative', last.netMonthly < 0);
+    setText('kpi-sub', `${fmt(last.netProfitPerSale)} net profit per order · ${pct(last.effectiveFeePct)} effective fees`);
+
+    setText('out-gross', fmt(last.grossMonthly));
+    setText('out-final-value', `-${fmt(last.finalValueMonthly)}`);
+    setText('out-per-order', `-${fmt(last.perOrderMonthly)}`);
+    setText('out-international', `-${fmt(last.intlMonthly)}`);
+    setText('out-ads', `-${fmt(last.adMonthly)}`);
+    setText('out-other', `-${fmt(last.otherMonthly)}`);
+    setText('out-costs', `-${fmt(last.costsMonthly)}`);
+    setText('out-net', fmt(last.netMonthly));
+
+    setBar([
+      { id: 'bar-net', value: last.netMonthly },
+      { id: 'bar-platform', value: last.finalValueMonthly + last.perOrderMonthly + last.adMonthly + last.insertionMonthly },
+      { id: 'bar-processing', value: last.intlMonthly + last.fxMonthly },
+      { id: 'bar-extra', value: last.costsMonthly },
+    ]);
+  };
+
+  initPresets(form);
+  form.addEventListener('input', render);
+  bindActions(form, () =>
+    `eBay Summary: Gross ${fmt(last.grossMonthly)} | Final Value -${fmt(last.finalValueMonthly)} | Per-Order -${fmt(last.perOrderMonthly)} | Ads -${fmt(last.adMonthly)} | Costs -${fmt(last.costsMonthly)} | Net ${fmt(last.netMonthly)} (${pct(last.effectiveFeePct)} fees)`
   );
   render();
 }
@@ -620,8 +917,29 @@ function initContact() {
   });
 }
 
+function initAds() {
+  const slots = document.querySelectorAll('[data-ad-slot]');
+  const check = () => {
+    slots.forEach((slot) => {
+      const container = slot.querySelector('[data-ad-container]');
+      const filled = Boolean(
+        container?.childElementCount ||
+          slot.querySelector('iframe, ins, .adsbygoogle, [data-ad-iframe]')
+      );
+      slot.classList.toggle('is-filled', filled);
+    });
+  };
+  const observer = new MutationObserver(check);
+  observer.observe(document.body, { childList: true, subtree: true });
+  check();
+  setTimeout(check, 1200);
+  setTimeout(check, 3000);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
+  initChipNav();
+  initAds();
   const page = document.body.dataset.page;
   if (page === 'hub') {
     initHub();
@@ -646,6 +964,11 @@ document.addEventListener('DOMContentLoaded', () => {
     'ko-fi': initKofi,
     gumroad: initGumroad,
     depop: initDepop,
+    stripe: initStripe,
+    paypal: initPayPal,
+    etsy: initEtsy,
+    ebay: initEbay,
   };
   handlers[page]?.(form);
+  syncHashFromForm(form);
 });

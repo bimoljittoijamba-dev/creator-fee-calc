@@ -1,6 +1,134 @@
 export const BLOG_POSTS = [
   {
+    slug: 'etsy-vs-ebay-fees-2027',
+    navLabel: 'Etsy vs eBay fees',
+    title: 'Etsy vs eBay Fees 2027: Which Costs Less?',
+    description:
+      "Compare Etsy's 6.5% + 3% + $0.25 fees with eBay's 13.6% + $0.40 final value fee, including shipping, tax, ads and real per-sale profit.",
+    date: '2026-11-29',
+    readTime: '5 min read',
+    category: 'Marketplace',
+    relatedSlug: 'etsy-fee-calculator',
+    relatedLabel: 'Open Etsy Calculator',
+    excerpt:
+      'eBay takes a bigger headline cut, but Etsy Offsite Ads can flip the result. Here is the real math on $20, $100 and shipped orders.',
+    tldr: [
+      'On a $100 item with no shipping or ads, Etsy costs $9.75 and eBay costs $14.00.',
+      'eBay’s 13.6% final value fee includes buyer-paid shipping and sales tax — Etsy’s 6.5% transaction fee does not include tax.',
+      'Etsy Offsite Ads add 15% (or 12%), capped at $100 — enough to make eBay cheaper on attributed orders.',
+    ],
+    contentHtml: `
+      <p>Etsy and eBay look like opposite ends of the fee spectrum: Etsy advertises <strong>6.5%</strong>, while eBay’s most-categories final value fee is <strong>13.6% + $0.40</strong>. But the two platforms calculate that percentage on different bases, and Etsy’s optional Offsite Ads can add more than eBay’s entire fee.</p>
+
+      <div class="callout">
+        <strong>Quick 2027 Takeaway:</strong> On a $100 item with no shipping or tax, Etsy takes $9.75 and eBay takes $14.00. Add a $15 Offsite Ads charge on Etsy and eBay becomes the cheaper platform by $9.25.
+      </div>
+
+      <h2>1. Published US Fees (Checked Nov 2026)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Fee</th><th>Etsy (US)</th><th>eBay (US)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Listing / insertion</td><td>$0.20 per listing, renews every 4 months</td><td>First 250 free per month, then $0.35</td></tr>
+            <tr><td>Commission on sale</td><td>6.5% transaction fee</td><td>13.6% final value fee (most categories)</td></tr>
+            <tr><td>Per-order fee</td><td>None</td><td>$0.30 at $10 or less, $0.40 above $10</td></tr>
+            <tr><td>Payment processing</td><td>3% + $0.25</td><td>Included — no separate processing fee</td></tr>
+            <tr><td>Fee base</td><td>Item + shipping + gift wrap (tax excluded for 6.5%)</td><td>Total sale: item + shipping + tax + handling</td></tr>
+            <tr><td>Optional ads</td><td>Offsite Ads 15% / 12%, capped at $100 per order</td><td>Promoted Listings rate you set (2%–100%)</td></tr>
+            <tr><td>International / FX</td><td>2.5% currency conversion</td><td>1.65% international fee; 3% FX conversion</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>No 2027-dated fee change was announced by either platform as of Nov 2026.</p>
+
+      <h2>2. Real Cost on $20 and $100 Items</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Order</th><th>Etsy total fees</th><th>Etsy net</th><th>eBay total fees</th><th>eBay net</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>$20 item, no shipping</td><td>$1.30 + $0.85 = $2.15</td><td>$17.85</td><td>$2.72 + $0.40 = $3.12</td><td>$16.88</td></tr>
+            <tr><td>$100 item, no shipping</td><td>$6.50 + $3.25 = $9.75</td><td>$90.25</td><td>$13.60 + $0.40 = $14.00</td><td>$86.00</td></tr>
+            <tr><td>$100 item + $10 shipping</td><td>$7.15 + $3.55 = $10.70</td><td>$89.30</td><td>$14.96 + $0.40 = $15.36</td><td>$84.64</td></tr>
+            <tr><td>$100 item with Etsy Offsite Ads (15%)</td><td>$9.75 + $15.00 = $24.75</td><td>$75.25</td><td>$14.00</td><td>$86.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These figures exclude product cost, packaging and your own shipping expense. Enter those in the linked calculators to see true profit.</p>
+
+      <h2>3. The Fine Print That Changes the Winner</h2>
+      <p><strong>Tax is the big difference.</strong> eBay charges 13.6% on the total amount of the sale, which includes sales tax collected from the buyer. Etsy’s 6.5% transaction fee excludes tax, though its 3% + $0.25 processing fee is charged on the full buyer total. In states with high sales tax, eBay’s effective cut rises noticeably.</p>
+      <p><strong>Ads are the other swing.</strong> Etsy Offsite Ads only apply when Etsy attributes an order to its off-site placements, and the fee never exceeds $100 on a single order. eBay Promoted Listings charges only the ad rate you set, and only on attributed sales. On high-ticket items the $100 Etsy cap can be a genuine advantage.</p>
+      <p><strong>Categories matter.</strong> eBay books, movies and music are 15.3%, athletic shoes at $150+ are 8% with no per-order fee, and collectible cards are 13.25%. Etsy’s 6.5% applies uniformly, but sellers in some countries face extra regulatory operating fees.</p>
+
+      <h2>4. Which Should You Choose?</h2>
+      <p>For low-ticket handmade items with no ad attribution, Etsy is usually cheaper. For high-ticket items in eBay’s discounted categories, or when your Etsy orders come through Offsite Ads, eBay often wins. Use both calculators with your real shipping, tax and product costs before deciding where to list.</p>
+
+      <h2>Verification Notes</h2>
+      <p>Etsy rates were checked against Etsy’s official Help Center fee article in Nov 2026. eBay rates were checked against eBay’s official US seller fees page in Nov 2026. Optional ad rates, regulatory operating fees and negotiated rates are not included.</p>
+    `,
+  },
+  {
+    slug: 'stripe-vs-paypal-fees-2027',
+    navLabel: 'Stripe vs PayPal fees',
+    title: 'Stripe vs PayPal Fees 2027: Real Take-Home',
+    description:
+      'Compare Stripe (2.9% + $0.30) with PayPal business rates (cards from 2.89% + $0.29, PayPal 3.49% + $0.49) and see what creators actually keep.',
+    date: '2026-11-29',
+    readTime: '4 min read',
+    category: 'Payments',
+    relatedSlug: 'stripe-fee-calculator',
+    relatedLabel: 'Open Stripe Calculator',
+    excerpt:
+      'The headline percentages are close, but the fixed fee and payment method decide what actually lands in your bank account.',
+    tldr: [
+      'Stripe US cards: 2.9% + $0.30, so $100 nets $96.80.',
+      'PayPal cards start at 2.89% + $0.29 ($96.82); PayPal/Venmo is 3.49% + $0.49 ($96.02).',
+      'Stripe ACH is 0.8% capped at $5 — the cheapest option on larger US payments.',
+    ],
+    contentHtml: `
+      <p>Stripe and PayPal both advertise rates that look almost identical. The difference in your bank account comes down to the <strong>fixed per-transaction fee</strong> and which payment method your customer actually uses.</p>
+
+      <div class="callout">
+        <strong>Quick 2027 Takeaway:</strong> On a $100 US card payment, Stripe takes $3.20 (2.9% + $0.30) and PayPal cards take $3.18 (2.89% + $0.29). But a PayPal/Venmo payment takes $3.98, and Stripe ACH takes just $0.80.
+      </div>
+
+      <h2>1. Published US Rates (Checked Nov 2026)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Payment method</th><th>Published rate</th><th>Fee on $100</th><th>You keep</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stripe online card</td><td>2.9% + $0.30</td><td>$3.20</td><td>$96.80</td></tr>
+            <tr><td>Stripe in-person card</td><td>2.7% + $0.05</td><td>$2.75</td><td>$97.25</td></tr>
+            <tr><td>Stripe ACH Direct Debit</td><td>0.8%, max $5</td><td>$0.80</td><td>$99.20</td></tr>
+            <tr><td>PayPal card processing</td><td>From 2.89% + $0.29</td><td>$3.18</td><td>$96.82</td></tr>
+            <tr><td>PayPal / Venmo</td><td>3.49% + $0.49</td><td>$3.98</td><td>$96.02</td></tr>
+            <tr><td>PayPal Pay Later</td><td>4.99% + $0.49</td><td>$5.48</td><td>$94.52</td></tr>
+            <tr><td>Apple Pay via PayPal</td><td>2.99% + $0.49</td><td>$3.48</td><td>$96.52</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Stripe adds <strong>+1.5%</strong> for internationally issued cards and <strong>+1.0%</strong> for currency conversion. Neither rate includes chargebacks, disputes or optional add-on products.</p>
+
+      <h2>2. Why the Fixed Fee Matters More Than the Percentage</h2>
+      <p>On a $100 sale, a few cents barely register. On a $10 tip or single-item sale, the fixed fee dominates: Stripe's 2.9% + $0.30 is $0.59 — an effective <strong>5.9%</strong>. PayPal's 3.49% + $0.49 on a $10 PayPal payment is $0.84, or <strong>8.4%</strong>. Low-ticket creators feel this far more than high-ticket sellers.</p>
+
+      <h2>3. Which Is Cheaper for You?</h2>
+      <p>For standard US card sales the two are effectively tied. PayPal is cheaper by two cents on $100, but its published card rate is explicitly "starting at" and varies with volume. Stripe becomes clearly cheaper when you can move customers to <strong>ACH</strong>, or when you accept international cards without conversion. PayPal becomes more expensive when buyers choose Pay Later or fund with PayPal/Venmo balance.</p>
+      <p>Use the linked calculators to plug in your own price and monthly volume, then compare the real monthly number rather than the marketing percentage.</p>
+
+      <h2>Verification Notes</h2>
+      <p>Stripe's standard US rates were checked against its published pricing page in Nov 2026 (the page geo-redirects outside the US). PayPal's US rates come from its official business fees page, also checked Nov 2026; the card rate is a published starting rate, not a guarantee.</p>
+    `,
+  },
+  {
     slug: 'tiktok-shop-fees-2027-us-vs-uk',
+    navLabel: 'TikTok Shop fees',
     title: 'TikTok Shop Seller Fees in 2027 (US vs. UK): Referral Fees, Affiliate Cuts & Real Profit Math',
     description:
       'Complete 2027 breakdown of TikTok Shop seller fees in the US (6%) and UK (9%), creator affiliate commissions, FBT shipping costs, and how to price products for profit.',
@@ -11,6 +139,11 @@ export const BLOG_POSTS = [
     relatedLabel: 'Open TikTok Shop Calculator',
     excerpt:
       'Why a 6% referral fee turns into a 21%–26% cut once creator affiliate commissions kick in—and the exact formula to avoid losing money on viral orders.',
+    tldr: [
+      'US referral is 6% of the item price; UK commission is 9%.',
+      'A 15% creator affiliate commission lifts the US cut to 21% before COGS and shipping.',
+      'Price from target profit: (profit + costs) ÷ (1 − referral − affiliate).',
+    ],
     contentHtml: `
       <p>Many first-time TikTok Shop merchants price their products assuming TikTok only takes <strong>6% in the US</strong> (or <strong>9% in the UK</strong>). Then their first creator video goes viral, affiliate commissions trigger, shipping adds up, and net margins disappear.</p>
 
@@ -51,6 +184,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: 'skool-hobby-vs-pro-break-even',
+    navLabel: 'Skool Hobby vs Pro',
     title: 'Skool Hobby vs. Pro in 2027: The Exact $1,268/Month Break-Even Point',
     description:
       'Should you pick Skool Hobby ($9/mo + 10%) or Skool Pro ($99/mo + 2.9%)? Here is the exact break-even calculation and when upgrading saves you money.',
@@ -61,6 +195,11 @@ export const BLOG_POSTS = [
     relatedLabel: 'Open Skool Break-Even Calculator',
     excerpt:
       'Skool’s $9/month Hobby tier looks cheap until transaction fees cross $90/month. Here is the exact member count where Pro becomes cheaper.',
+    tldr: [
+      'Hobby costs $9/mo + 10% + $0.30; Pro costs $99/mo + 2.9% + $0.30.',
+      'The 7.1% transaction saving offsets the $90 plan gap at ~$1,268/mo gross.',
+      'Single charges of $900+ move to 3.9% on Pro, raising the break-even.',
+    ],
     contentHtml: `
       <p>Skool offers two straightforward pricing plans in 2027: <strong>Hobby (\$9/month)</strong> and <strong>Pro (\$99/month)</strong>. Because both plans charge a flat \$0.30 per transaction, the decision comes down entirely to the percentage cut: <strong>10% on Hobby</strong> versus <strong>2.9% on Pro</strong> (3.9% on single charges of \$900+).</p>
 
@@ -92,6 +231,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: 'whop-vs-patreon-vs-skool-fees',
+    navLabel: 'Whop vs Patreon vs Skool',
     title: 'Whop vs. Patreon vs. Skool (2027 Fee Comparison): Where Creators Keep the Most Money',
     description:
       'Compare 2027 creator fees across Whop (2.7% + $0.30), Patreon (10% + 2.9%), and Skool ($9/$99 + tx fees) on $1,000 to $10,000/month.',
@@ -102,6 +242,11 @@ export const BLOG_POSTS = [
     relatedLabel: 'Compare With Whop Calculator',
     excerpt:
       'A 10% platform fee doesn’t sound dramatic—until you compare how much cash stays in your pocket over 12 months at $3,000/month.',
+    tldr: [
+      'Whop charges 2.7% + $0.30 per card sale and no monthly fee.',
+      'Patreon takes 10% plus 2.9% + $0.30 on web pledges.',
+      'Skool Pro’s $99/mo plan beats Hobby once revenue passes ~$1,268/mo.',
+    ],
     contentHtml: `
       <p>Choosing between <strong>Whop</strong>, <strong>Patreon</strong>, and <strong>Skool</strong> isn't just about features—it can mean a difference of <strong>\$3,000 to \$5,000 per year</strong> in platform fees on a modest 50-member community.</p>
 
@@ -138,6 +283,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: 'whatnot-vs-vinted-seller-fees',
+    navLabel: 'Whatnot vs Vinted',
     title: 'Whatnot vs. Vinted Seller Fees in 2027: Why Shipping & Buyer Protection Change Your Margin',
     description:
       'Learn the exact difference between Whatnot’s split fee math (commission on item vs. processing on total order) and Vinted’s 0% seller fee model.',
@@ -148,20 +294,25 @@ export const BLOG_POSTS = [
     relatedLabel: 'Open Whatnot Fee Calculator',
     excerpt:
       'Many Whatnot sellers underestimate fees because 2.9% + $0.30 applies to shipping and sales tax too—while Vinted flips the fee onto the buyer.',
+    tldr: [
+      'Whatnot’s 8% commission applies to the item only; processing applies to item + shipping + tax.',
+      'Vinted private sellers pay 0% seller commission.',
+      'Buyers pay a variable Vinted protection fee at checkout, not the seller.',
+    ],
     contentHtml: `
       <p>Resellers expanding across live auctions and peer-to-peer marketplaces in 2027 often compare <strong>Whatnot</strong> and <strong>Vinted</strong>. On the surface, one charges ~8% and the other charges 0%—but the real math lives in <strong>how shipping, tax, and buyer checkout fees</strong> are handled.</p>
 
       <h2>Whatnot’s Split-Base Fee Formula</h2>
       <p>Whatnot calculates its two fees on <em>different totals</em>:</p>
       <ul>
-        <li><strong>Seller Commission (8% standard, 5% electronics, 4% coins):</strong> Charged <em>only</em> on the item's final hammer price (with a 0% cap above \$1,500 on eligible collectibles/luxury items).</li>
+        <li><strong>Seller Commission:</strong> 8% standard on the item's hammer price, with lower category and volume rates (for example, 4% coins) and a 0% cap above \$1,500 on eligible collectibles/luxury items. Check Whatnot’s current schedule for exact categories.</li>
         <li><strong>Payment Processing (2.9% + \$0.30):</strong> Charged on the <strong>entire order value</strong> — item price + buyer shipping + sales tax.</li>
       </ul>
       <p>On a \$50 collectible with \$5.50 shipping and \$4.00 sales tax (\$59.50 order total), your commission is \$4.00 (8% of \$50), while processing is <strong>\$2.03</strong> (2.9% of \$59.50 + \$0.30)—leaving <strong>\$43.97 before COGS</strong>.</p>
 
       <h2>Vinted’s 0% Seller Fee (And Buyer Protection Tradeoff)</h2>
       <p>Vinted charges private sellers <strong>0% commission and \$0 payout fees</strong>. If your item sells for \$30, you receive \$30 (minus any optional Bumps or Wardrobe Spotlight you chose to buy).</p>
-      <p>Instead, Vinted charges the <em>buyer</em> a <strong>Buyer Protection Fee</strong> (around 5% + \$0.70 / £0.70 / €0.70) plus shipping at checkout. That means a \$30 jacket actually costs the buyer ~\$36.70 at checkout—something smart sellers factor in when pricing or accepting offers.</p>
+      <p>Instead, Vinted charges the <em>buyer</em> a variable <strong>Buyer Protection Fee</strong> (often around 5% + \$0.70 in the US; Vinted UK quotes ~3%–8% + £0.30–£0.80) plus shipping at checkout. A \$30 US jacket therefore costs the buyer roughly \$36.70 at checkout—something smart sellers factor in when pricing or accepting offers.</p>
 
       <div class="callout">
         <strong>Use Both Together:</strong> Use <a href="../../whatnot-fee-calculator/">Whatnot</a> when fast live-stream velocity justifies an ~11%–12% combined fee, and list steady catalog apparel on <a href="../../vinted-fee-calculator/">Vinted</a> where you keep 100% of the sale price.
@@ -170,6 +321,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: 'gumroad-vs-whop-vs-ko-fi-fees',
+    navLabel: 'Gumroad vs Whop vs Ko-fi',
     title: 'Gumroad vs. Whop vs. Ko-fi in 2027: Digital Product Fee Breakdown & Net Payouts',
     description:
       'Compare 2027 fees for selling digital products on Gumroad (10% + $0.50 + processing), Whop (2.7% + $0.30), and Ko-fi (5% or $12/mo Gold).',
@@ -180,6 +332,11 @@ export const BLOG_POSTS = [
     relatedLabel: 'Open Gumroad Fee Calculator',
     excerpt:
       'Selling a $29 template or e-book? See the exact dollar difference per 100 sales between Gumroad, Whop, and Ko-fi.',
+    tldr: [
+      'Whop: 2.7% + $0.30, no monthly fee.',
+      'Ko-fi: 5% on shop sales free, or $12/mo Gold with 0% Ko-fi fee.',
+      'Gumroad Direct: 10% + $0.50 plus processing; Discover is 30% all-in.',
+    ],
     contentHtml: `
       <p>Creators selling Notion templates, presets, LUTs, code, or e-books in 2027 usually start on <strong>Gumroad</strong>, <strong>Ko-fi</strong>, or <strong>Whop</strong>. Even though all three have \$0 monthly starter plans, their per-sale cuts differ dramatically.</p>
 
@@ -205,6 +362,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: 'depop-vs-vinted-seller-fees-2027',
+    navLabel: 'Depop vs Vinted',
     title: 'Depop vs. Vinted Seller Fees in 2027 (US & UK): 0% Selling Fee vs. Payment Processing Math',
     description:
       'Both Depop and Vinted advertise 0% selling fees in the US and UK—but Depop deducts 3.3% + $0.45 processing and 12% Boosted fees. Compare both.',
@@ -215,6 +373,11 @@ export const BLOG_POSTS = [
     relatedLabel: 'Open Depop Fee Calculator',
     excerpt:
       'Why "0% selling fee" on Depop still costs ~4.5%–6% on US orders—and how 12% Boosted Listings change your margin.',
+    tldr: [
+      'US/UK Depop sellers pay 0% selling fee but processing on the full order.',
+      'US Depop Payments is 3.3% + $0.45; UK is 2.9% + £0.30.',
+      'Boosted listings add 12% in the US/UK; Vinted charges the buyer instead.',
+    ],
     contentHtml: `
       <p>Both <strong>Depop</strong> and <strong>Vinted</strong> removed standard seller commissions in the US and UK, shifting marketplace fees onto buyers. Still, your actual take-home payout on a \$40 vintage piece is not identical across the two apps.</p>
 
@@ -228,10 +391,13 @@ export const BLOG_POSTS = [
       <div class="callout warn">
         <strong>Watch the 12% Boosted Rate:</strong> Depop’s Boosted Listing fee is <strong>12%</strong> on the sale price (up from 8% previously). Only boost high-margin vintage pieces where \$4–\$8 of extra fee still leaves a healthy profit.
       </div>
+
+      <p>Selling outside the US/UK? Depop also charges a <strong>0% selling fee in Australia</strong>, with Depop Payments processing of <strong>2.6% + A\$0.30</strong> on the total order. The <a href="../../depop-fee-calculator/">Depop calculator</a> includes an Australia option; other regions may carry a 10% selling fee, so verify locally.</p>
     `,
   },
   {
     slug: 'ko-fi-free-vs-gold-vs-patreon',
+    navLabel: 'Ko-fi vs Patreon',
     title: 'Ko-fi vs. Patreon in 2027: When Ko-fi’s 0% Donation Fee Beats Patreon’s 10% Cut',
     description:
       'Compare Ko-fi Free (0% tips / 5% shop), Ko-fi Gold ($12/mo), and Patreon Standard (10% + 2.9% + $0.30) to see where creators save thousands.',
@@ -241,15 +407,29 @@ export const BLOG_POSTS = [
     relatedSlug: 'ko-fi-fee-calculator',
     relatedLabel: 'Check Ko-fi Gold Break-Even',
     excerpt:
-      'How a $12/month Ko-fi Gold upgrade replaces a 10% Patreon platform fee—and saves $1,000+ a year once you cross $240/month.',
+      'Ko-fi Gold ($12/mo) beats Patreon’s 10% platform cut above ~$120/mo in pledges. The old “$240/month saves $1,000+/year” claim did not hold up.',
+    tldr: [
+      'Ko-fi Gold breaks even with Ko-fi Free 5% at $240/mo of shop sales ($12 ÷ 0.05).',
+      'Ko-fi Gold beats Patreon’s 10% platform fee at about $120/mo of pledges ($12 ÷ 0.10).',
+      'Saving $1,000+/year versus Patreon needs roughly $953/mo in pledges, not $240/mo.',
+    ],
     contentHtml: `
-      <p>For artists, podcasters, open-source maintainers, and YouTubers, <strong>Ko-fi</strong> is often the quietest fee-saver in the creator economy. While Patreon takes a flat <strong>10% platform fee</strong> on its Standard plan, Ko-fi charges <strong>0% on one-time tips</strong> and caps its commercial fee at <strong>\$12/month</strong> via Ko-fi Gold.</p>
+      <p>For artists, podcasters, open-source maintainers, and YouTubers, <strong>Ko-fi</strong> is often the quietest fee-saver in the creator economy. While Patreon takes a flat <strong>10% platform fee</strong> on its Standard plan, Ko-fi charges <strong>0% on one-time tips</strong> when Contributor status is off and caps its commercial fee at <strong>\$12/month</strong> via Ko-fi Gold.</p>
 
-      <h2>The Break-Even Numbers</h2>
-      <ul>
-        <li><strong>Ko-fi Free vs. Ko-fi Gold:</strong> Free charges 5% on shop/memberships; Gold costs \$12/mo with 0% Ko-fi fee. Break-even = <strong>\$240/month</strong> (<code>\$12 ÷ 0.05</code>).</li>
-        <li><strong>Ko-fi Gold vs. Patreon 10%:</strong> On \$1,000/month of memberships, Patreon charges \$100 in platform fees alone (plus processing), while Ko-fi Gold charges just <strong>\$12 flat</strong> (plus processing)—saving you <strong>\$88/month (\$1,056/year)</strong>.</li>
-      </ul>
+      <h2>The Corrected Break-Even Math</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Comparison</th><th>Math</th><th>Break-even</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ko-fi Free (5%) vs. Gold (\$12/mo)</strong></td><td><code>\$12 ÷ 0.05</code></td><td><strong>\$240/mo</strong> of shop/membership sales</td></tr>
+            <tr><td><strong>Ko-fi Gold vs. Patreon 10% platform fee</strong></td><td><code>\$12 ÷ 0.10</code></td><td><strong>~\$120/mo</strong> of pledges</td></tr>
+            <tr><td><strong>Saving \$1,000+/year vs. Patreon</strong></td><td><code>(\$1,000 ÷ 12 + \$12) ÷ 0.10</code></td><td><strong>~\$953/mo</strong> of pledges</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>At \$1,000/month of web pledges, Patreon’s platform fee is \$100 while Ko-fi Gold is \$12—a \$88/month (\$1,056/year) difference before payment processing, which both platforms pass through separately. The earlier claim that \$240/month was enough to save \$1,000+ a year confused Ko-fi’s own 5% Free-plan threshold with the Patreon comparison. It has been corrected above.</p>
 
       <div class="callout good">
         <strong>Settings Check:</strong> On a free Ko-fi account, check <em>Settings → Payment Settings</em> and make sure <strong>Contributor Mode</strong> is turned <strong>Off</strong>—otherwise Ko-fi takes 5% even on tips.

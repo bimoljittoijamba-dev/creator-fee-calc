@@ -1,7 +1,16 @@
+const LAST_CHECKED = 'Nov 2026';
+
 export const SITE = {
   name: 'CreatorFeeCalc',
   year: '2027',
+  url: 'https://creatorfeecalc.pages.dev',
+  lastChecked: LAST_CHECKED,
   tagline: 'Free, instant 2027 fee and profit calculators for modern creator & commerce platforms.',
+  defaultDescription:
+    'Free 2027 fee and profit calculators for TikTok Shop, Whop, Skool, Patreon, Whatnot, Vinted, Ko-fi, Gumroad and Depop. Compare what you keep, side by side.',
+  ogImage: 'https://creatorfeecalc.pages.dev/assets/og-image.png',
+  noChangesNote: `No 2027 changes announced yet (checked ${LAST_CHECKED}).`,
+  browserNote: 'Calculations run in your browser. Nothing you enter is sent to a server. Found a wrong fee? Tell us.',
 };
 
 export const PLATFORMS = [
@@ -10,10 +19,13 @@ export const PLATFORMS = [
     slug: 'tiktok-shop-fee-calculator',
     shortName: 'TikTok Shop',
     tag: 'E-Commerce',
+    keyFee: '6% US / 9% UK referral, plus affiliate',
+    feeUrl: 'https://seller-us.tiktok.com/university/essay?knowledge_id=5982454398175018',
+    relatedGuide: 'tiktok-shop-fees-2027-us-vs-uk',
     rateHeadline: '6% US / 9% UK referral + affiliate %',
-    title: 'TikTok Shop Fee & Profit Calculator (2027 US & UK)',
+    title: 'TikTok Shop Fee Calculator (2027)',
     description:
-      'Free 2027 TikTok Shop seller fee and profit margin calculator. Calculate US (6%) and UK (9%) referral fees, creator affiliate commissions, COGS, shipping, and target profit pricing.',
+      'Calculate TikTok Shop referral fees (6% US / 9% UK), affiliate commissions, COGS, shipping and target-profit pricing.',
     h1: 'TikTok Shop Fee & Profit Calculator (2027)',
     subtitle:
       'Calculate your exact net payout after TikTok Shop referral fees, creator affiliate commissions, shipping, and product cost — or reverse-calculate your required listing price.',
@@ -44,7 +56,7 @@ export const PLATFORMS = [
       },
       {
         q: 'Does this calculator store my product costs?',
-        a: 'No. Everything calculates locally inside your browser with zero tracking or server uploads.',
+        a: 'No. Calculations run in your browser. Nothing you enter is sent to a server.',
       },
     ],
   },
@@ -53,10 +65,13 @@ export const PLATFORMS = [
     slug: 'whop-fee-calculator',
     shortName: 'Whop',
     tag: 'Digital & Communities',
+    keyFee: '2.7% + $0.30, no monthly fee',
+    feeUrl: 'https://docs.whop.com/fees',
+    relatedGuide: 'whop-vs-patreon-vs-skool-fees',
     rateHeadline: '$0/mo + 2.7% + $0.30 card fee',
-    title: 'Whop Fee & Payout Calculator (2027)',
+    title: 'Whop Fee Calculator (2027)',
     description:
-      'Calculate Whop card processing fees (2.7% + $0.30), international and FX surcharges, ACH fees, and payout fees to see your real monthly take-home revenue.',
+      'Calculate Whop card processing (2.7% + $0.30), international and FX surcharges, ACH fees and payout fees to see your real take-home.',
     h1: 'Whop Fee & Payout Calculator (2027)',
     subtitle:
       'Estimate your per-sale and monthly take-home pay on Whop across domestic cards, ACH, international surcharges, currency conversion, and payout methods.',
@@ -93,10 +108,13 @@ export const PLATFORMS = [
     slug: 'skool-fee-calculator',
     shortName: 'Skool',
     tag: 'Paid Communities',
+    keyFee: 'Hobby $9 + 10% or Pro $99 + 2.9%',
+    feeUrl: 'https://help.skool.com/article/86-subscriptions-and-payments-faq',
+    relatedGuide: 'skool-hobby-vs-pro-break-even',
     rateHeadline: 'Hobby $9+10% vs Pro $99+2.9%',
-    title: 'Skool Fee & Hobby vs Pro Break-Even Calculator (2027)',
+    title: 'Skool Fee Calculator (2027)',
     description:
-      'Compare Skool Hobby ($9/mo + 10% + $0.30) vs Skool Pro ($99/mo + 2.9% + $0.30) automatically. Find your exact break-even revenue and monthly net payout.',
+      'Compare Skool Hobby ($9/mo + 10% + $0.30) and Pro ($99/mo + 2.9% + $0.30), find your break-even and monthly net payout.',
     h1: 'Skool Fee & Hobby vs. Pro Calculator (2027)',
     subtitle:
       'Enter your membership price and member count to instantly see whether Skool Hobby ($9/mo) or Skool Pro ($99/mo) puts more cash in your bank.',
@@ -132,14 +150,17 @@ export const PLATFORMS = [
     slug: 'patreon-fee-calculator',
     shortName: 'Patreon',
     tag: 'Memberships',
+    keyFee: '10% platform + 2.9% + $0.30 card',
+    feeUrl: 'https://support.patreon.com/hc/en-us/articles/11111747095181-Creator-fees-overview',
+    relatedGuide: 'whop-vs-patreon-vs-skool-fees',
     rateHeadline: '10% platform + 2.9% + $0.30',
-    title: 'Patreon Fee & Creator Payout Calculator (2027)',
+    title: 'Patreon Fee Calculator (2027)',
     description:
-      'Free 2027 Patreon fee calculator. Calculate the 10% Standard plan (or legacy 5%/8%/12% plans), card/PayPal processing, currency conversion, and Apple 30% iOS in-app fees.',
+      'Calculate the Patreon 10% Standard plan, legacy tiers, card/PayPal processing, currency conversion and Apple 30% iOS in-app fees.',
     h1: 'Patreon Fee & Payout Calculator (2027)',
     subtitle:
       'See how much you actually keep from Patreon pledges after the 10% platform fee, card or PayPal processing, optional currency conversion, and iOS in-app fees.',
-    pills: ['10% Standard Plan', 'Legacy 5%/8%/12% Options', 'iOS 30% Fee Check'],
+    pills: ['10% Standard Plan', 'Legacy 5%/8%/11% Options', 'iOS 30% Fee Check'],
     presets: [
       { label: '$5 Tier × 200 Patrons', values: { pledgePrice: 5, patrons: 200, planRatePct: '10', paymentMethod: 'us_card' } },
       { label: '$15 Tier × 80 Patrons', values: { pledgePrice: 15, patrons: 80, planRatePct: '10', paymentMethod: 'us_card' } },
@@ -147,7 +168,7 @@ export const PLATFORMS = [
     ],
     formulaRows: [
       ['Standard Platform Fee (Post-Aug 2025)', '10% of gross pledges and digital shop sales'],
-      ['Grandfathered Legacy Plans', 'Lite 5%, Pro 8%, or Premium 12% (if continuously published)'],
+      ['Grandfathered Legacy Plans', 'Lite 5%, Pro 8%, or Premium 11% (if continuously published)'],
       ['US Card / Apple Pay / US PayPal', '2.9% + $0.30 per pledge (> $3)'],
       ['Non-US PayPal / Micro-Pledges', '3.9% + $0.30 (Non-US PayPal) or 5% + $0.10 (pledges ≤ $3)'],
       ['Apple iOS In-App Purchase', '30% Apple fee replaces standard payment processing (40% total with 10% platform fee)'],
@@ -172,10 +193,13 @@ export const PLATFORMS = [
     slug: 'whatnot-fee-calculator',
     shortName: 'Whatnot',
     tag: 'Live Auctions',
+    keyFee: '8% item commission + 2.9% + $0.30',
+    feeUrl: 'https://www.whatnot.com/seller/fees',
+    relatedGuide: 'whatnot-vs-vinted-seller-fees',
     rateHeadline: '8% item + 2.9%+$0.30 order total',
-    title: 'Whatnot Seller Fee & Profit Calculator (2027)',
+    title: 'Whatnot Seller Fee Calculator (2027)',
     description:
-      'Accurate 2027 Whatnot seller fee calculator. Computes 8% (or 5%/4%/volume tier) commission on item price only, plus 2.9% + $0.30 processing on item + shipping + tax.',
+      'Calculate Whatnot commission on item price only (8% or category tiers) plus 2.9% + $0.30 processing on item, shipping and tax.',
     h1: 'Whatnot Seller Fee & Profit Calculator (2027)',
     subtitle:
       'Calculate Whatnot’s split fee structure accurately: seller commission applies only to the item price, while 2.9% + $0.30 processing applies to item + shipping + tax.',
@@ -186,7 +210,7 @@ export const PLATFORMS = [
       { label: '$2,000 Luxury / Slab (Cap)', values: { itemPrice: 2000, buyerShipping: 12, salesTax: 160, commissionPct: '8', cap1500: true, cogs: 1300 } },
     ],
     formulaRows: [
-      ['Standard Seller Commission', '8% on item sale price (5% Electronics, 4% Coins & Money, 3%–7% volume tiers)'],
+      ['Standard Seller Commission', '8% on item price (lower category/volume rates exist — e.g. 4% Coins & Money; verify current schedule)'],
       ['High-Value $1,500 Cap', '0% commission on the portion of a single item price above $1,500 (eligible categories)'],
       ['Payment Processing Fee', '2.9% + $0.30 calculated on (Item Price + Buyer Shipping + Sales Tax)'],
       ['Seller Payout Before COGS', 'Item Price − Commission Fee − Payment Processing Fee'],
@@ -202,7 +226,7 @@ export const PLATFORMS = [
       },
       {
         q: 'Which Whatnot categories have lower commission?',
-        a: 'Electronics carry a 5% baseline commission and Coins & Money carry a 4% commission, while high-volume sellers can unlock reduced 3%–7% commission tiers every 4 weeks.',
+        a: 'Whatnot lists lower rates for some categories (for example, Coins & Money at 4%) and volume tiers down to 7% or lower for high-volume sellers. Rates change by category and promotion, so confirm the current official schedule before pricing.',
       },
     ],
   },
@@ -211,10 +235,13 @@ export const PLATFORMS = [
     slug: 'vinted-fee-calculator',
     shortName: 'Vinted',
     tag: 'Resale Marketplace',
+    keyFee: '0% seller fee; buyer pays protection',
+    feeUrl: 'https://www.vinted.com/help/342',
+    relatedGuide: 'depop-vs-vinted-seller-fees-2027',
     rateHeadline: '0% seller fee (buyer pays ~5%+$0.70)',
-    title: 'Vinted Seller Profit & Buyer Fee Calculator (2027)',
+    title: 'Vinted Fee Calculator (2027)',
     description:
-      'Free 2027 Vinted fee calculator for sellers and buyers. Verify your 0% seller fee payout after item cost or bumps, and estimate the buyer’s total checkout price.',
+      'Verify your 0% seller-fee payout after bumps or item cost, and estimate the buyer’s Buyer Protection Fee and checkout total.',
     h1: 'Vinted Seller & Buyer Fee Calculator (2027)',
     subtitle:
       'Private sellers pay 0% commission on Vinted. Check your net profit after optional Bumps/item cost, and see the exact Buyer Protection Fee total your buyer sees at checkout.',
@@ -227,7 +254,7 @@ export const PLATFORMS = [
     formulaRows: [
       ['Seller Commission & Payout Fee', '0% / $0 (private sellers keep 100% of the listed sale price)'],
       ['Optional Seller Marketing', 'Vinted Bumps or Wardrobe Spotlight (deducted only if purchased)'],
-      ['Buyer Protection Fee (Checkout)', 'Paid by buyer at checkout — ~5% of item price + $0.70 / £0.70 / €0.70'],
+      ['Buyer Protection Fee (Checkout)', 'Paid by buyer — US often ~5% + $0.70; UK is variable (~3%–8% + £0.30–£0.80 per Vinted UK)'],
       ['Buyer Total Checkout Price', 'Listing Price + Buyer Protection Fee + Shipping'],
     ],
     faqs: [
@@ -237,7 +264,7 @@ export const PLATFORMS = [
       },
       {
         q: 'Why does the buyer see a higher price on Vinted?',
-        a: 'Vinted shifts platform monetization to the buyer via a mandatory Buyer Protection Fee (typically ~5% + a flat $0.70/£0.70/€0.70 fee, varying slightly by region/tier) plus shipping at checkout.',
+        a: 'Vinted shifts platform monetization to the buyer via a mandatory, variable Buyer Protection Fee (often ~5% + $0.70 in the US; Vinted UK states ~3%–8% + £0.30–£0.80) plus shipping at checkout. Sellers still pay 0% commission.',
       },
       {
         q: 'Why check the buyer checkout price as a seller?',
@@ -250,10 +277,13 @@ export const PLATFORMS = [
     slug: 'ko-fi-fee-calculator',
     shortName: 'Ko-fi',
     tag: 'Tips & Digital Shop',
+    keyFee: '0% tips / 5% shop, Gold $12/mo',
+    feeUrl: 'https://help.ko-fi.com/hc/en-us/articles/360002506494-Does-Ko-fi-take-a-fee',
+    relatedGuide: 'ko-fi-free-vs-gold-vs-patreon',
     rateHeadline: '0% tips / 5% shop + Stripe/PayPal',
-    title: 'Ko-fi Fee & Gold Break-Even Calculator (2027)',
+    title: 'Ko-fi Fee Calculator (2027)',
     description:
-      'Calculate Ko-fi fees in 2027 across 0% tips, 5% shop/membership fees, Ko-fi Gold ($12/mo), and Stripe/PayPal processing fees.',
+      'Calculate Ko-fi fees for tips (0% when Contributor is off), shop/memberships (5%), Gold ($12/mo) and separate processor fees.',
     h1: 'Ko-fi Fee & Gold Break-Even Calculator (2027)',
     subtitle:
       'See how much you keep from Ko-fi donations, digital shop sales, and memberships after Stripe/PayPal processing—and when Ko-fi Gold ($12/mo) pays for itself.',
@@ -289,13 +319,16 @@ export const PLATFORMS = [
     slug: 'gumroad-fee-calculator',
     shortName: 'Gumroad',
     tag: 'Digital Products',
+    keyFee: '10% + $0.50 direct / 30% Discover',
+    feeUrl: 'https://gumroad.com/help/article/66-gumroads-fees',
+    relatedGuide: 'gumroad-vs-whop-vs-ko-fi-fees',
     rateHeadline: '10%+$0.50 direct / 30% Discover',
-    title: 'Gumroad Fee & Net Payout Calculator (2027)',
+    title: 'Gumroad Fee Calculator (2027)',
     description:
-      'Free 2027 Gumroad fee calculator. Compare Direct sales (10% + $0.50 + card processing), $20k+ volume discount (5% + $0.50), and Gumroad Discover (30% flat).',
+      'Compare Gumroad Direct (10% + $0.50 plus processing), the $20k/month 5% tier, Discover (30% flat) and mobile-app sales.',
     h1: 'Gumroad Fee & Payout Calculator (2027)',
     subtitle:
-      'Calculate your exact Gumroad take-home on Direct links (10% + $0.50 plus Stripe/PayPal processing), $20k+ monthly tier (5% + $0.50), Discover (30% flat), or Mobile App sales (40%).',
+      'Calculate Gumroad take-home on Direct links (10% + $0.50 plus processing), the $20k+ monthly tier (5% + $0.50), Discover (30% flat), and an approximate in-app scenario (store fees vary — verify).',
     pills: ['10% + $0.50 Direct', '30% Discover (All-In)', '$20k/mo 5% Tier'],
     presets: [
       { label: '$29 Notion Template (Direct)', values: { price: 29, monthlySales: 35, channel: 'direct' } },
@@ -306,7 +339,7 @@ export const PLATFORMS = [
       ['Direct Sale (Own Traffic)', '10% + $0.50 Gumroad fee + separate payment processing (~2.9% + $0.30)'],
       ['High-Volume Tier ($20,000+/mo)', '5% + $0.50 Gumroad fee + separate payment processing (~2.9% + $0.30)'],
       ['Gumroad Discover Marketplace', '30% flat fee (payment processing included)'],
-      ['iOS / Android Mobile App Sale', '40% flat fee (app store + processing included)'],
+      ['iOS / Android Mobile App Sale', 'Approximate 40% store-fee scenario only (unverified — check current app-store terms)'],
     ],
     faqs: [
       {
@@ -328,29 +361,33 @@ export const PLATFORMS = [
     slug: 'depop-fee-calculator',
     shortName: 'Depop',
     tag: 'Vintage & Streetwear',
+    keyFee: '0% US/UK selling + 3.3% + $0.45',
+    feeUrl: 'https://www.depop.com/help/seller-fees-and-charges',
+    relatedGuide: 'depop-vs-vinted-seller-fees-2027',
     rateHeadline: '0% US/UK selling + 3.3%+$0.45',
-    title: 'Depop Seller Fee & Profit Calculator (2027 US & UK)',
+    title: 'Depop Seller Fee Calculator (2027)',
     description:
-      'Free 2027 Depop seller fee calculator. Computes 0% US/UK selling fee, Depop Payments processing (3.3% + $0.45 US / 2.9% + £0.30 UK) on total order, and 12% Boosted fees.',
+      'Calculate 0% US/UK/AU selling fee, Depop Payments processing (3.3% + $0.45 US / 2.9% + £0.30 UK / 2.6% + A$0.30 AU) and 12% Boosted fees.',
     h1: 'Depop Seller Fee & Profit Calculator (2027)',
     subtitle:
-      'Calculate your exact Depop payout in the US and UK after 0% selling fees, Depop Payments processing on item + shipping + tax, optional 12% Boosted Listing fees, and COGS.',
-    pills: ['0% US & UK Selling Fee', '3.3%+$0.45 US / 2.9%+£0.30 UK', '12% Boosted Toggle'],
+      'Calculate your exact Depop payout in the US, UK and Australia after 0% selling fees, Depop Payments processing on item + shipping + tax, optional 12% Boosted Listing fees, and COGS.',
+    pills: ['0% US / UK / AU Selling Fee', 'US 3.3%+$0.45 · UK 2.9%+£0.30 · AU 2.6%+A$0.30', '12% Boosted Toggle'],
     presets: [
       { label: '$35 Vintage Tee (US)', values: { itemPrice: 35, region: 'us', buyerShipping: 5.5, salesTax: 2.8, boosted: false, cogs: 10 } },
       { label: '$60 Boosted Jacket (US)', values: { itemPrice: 60, region: 'us', buyerShipping: 8, salesTax: 4.8, boosted: true, cogs: 20 } },
       { label: '£45 Streetwear (UK)', values: { itemPrice: 45, region: 'uk', buyerShipping: 3.99, salesTax: 0, boosted: false, cogs: 15 } },
     ],
     formulaRows: [
-      ['US & UK Selling Commission', '0% commission on standard listings (10% in regions outside US/UK/AU)'],
+      ['US / UK / AU Selling Commission', '0% on standard listings in all three regions; the “Other” option assumes 10% — verify locally'],
       ['US Depop Payments Processing', '3.3% + $0.45 on total transaction (Item Price + Shipping + Sales Tax)'],
       ['UK Depop Payments Processing', '2.9% + £0.30 on total transaction (Item Price + Shipping + Tax)'],
+      ['AU Depop Payments Processing', '2.6% + A$0.30 on total transaction (Item Price + Shipping + Tax)'],
       ['Boosted Listings (Optional)', '12% of item sale price when sold via a boosted interaction'],
     ],
     faqs: [
       {
         q: 'How much are Depop seller fees in 2027?',
-        a: 'Depop charges 0% selling commission in the US and UK, but every sale pays Depop Payments processing on the total order (item + shipping + tax): 3.3% + $0.45 in the US, or 2.9% + £0.30 in the UK.',
+        a: 'Depop charges 0% selling commission in the US, UK and Australia, but every sale pays Depop Payments processing on the total order (item + shipping + tax): 3.3% + $0.45 in the US, 2.9% + £0.30 in the UK, and 2.6% + A$0.30 in Australia.',
       },
       {
         q: 'How much does Depop charge for Boosted Listings?',
@@ -359,6 +396,220 @@ export const PLATFORMS = [
       {
         q: 'Why is Depop processing slightly higher than 3.3% of my item price?',
         a: 'Depop Payments calculates 3.3% + $0.45 (US) on the entire buyer checkout amount—including shipping and sales tax—then deducts that fee from your payout.',
+      },
+    ],
+  },
+  {
+    id: 'stripe',
+    slug: 'stripe-fee-calculator',
+    shortName: 'Stripe',
+    tag: 'Payment Processing',
+    keyFee: '2.9% + $0.30 card, no monthly fee',
+    feeUrl: 'https://stripe.com/us/pricing',
+    relatedGuide: 'stripe-vs-paypal-fees-2027',
+    rateHeadline: '2.9% + $0.30 card · 0.8% ACH max $5',
+    title: 'Stripe Fee Calculator (2027)',
+    description:
+      'Calculate Stripe fees for cards (2.9% + $0.30), ACH (0.8%, max $5), international cards and currency conversion, then see real monthly take-home.',
+    h1: 'Stripe Fee & Payout Calculator (2027)',
+    subtitle:
+      'See what a Stripe payment actually nets you after processing, international card surcharges and currency conversion — with no sign-up.',
+    pills: ['2.9% + $0.30 Online Card', '0.8% ACH, Max $5', 'International & FX Add-ons'],
+    presets: [
+      { label: '$49 × 30 Card Sales', values: { amount: 49, monthlySales: 30, paymentMethod: 'card' } },
+      { label: '$199 × 10 ACH', values: { amount: 199, monthlySales: 10, paymentMethod: 'ach' } },
+      {
+        label: '$99 × 20 Intl Cards',
+        values: { amount: 99, monthlySales: 20, paymentMethod: 'card', international: true, currencyConvert: true },
+      },
+    ],
+    formulaRows: [
+      ['Domestic Online Card', '2.9% + $0.30 per successful US card payment on standard pricing'],
+      ['In-Person Card', '2.7% + $0.05 per in-person payment'],
+      ['ACH Direct Debit', '0.8% of the amount, capped at $5.00 per transaction'],
+      ['International Card', '+1.5% when the card is issued outside the United States'],
+      ['Currency Conversion', '+1.0% when conversion to your settlement currency is required'],
+      ['Monthly / Setup Fees', '$0 on standard pay-as-you-go pricing'],
+    ],
+    faqs: [
+      {
+        q: 'What are Stripe fees in 2027?',
+        a: 'On standard US pricing, Stripe charges 2.9% + $0.30 for online card payments, 2.7% + $0.05 in person, and 0.8% for ACH Direct Debit capped at $5.00 per transaction.',
+      },
+      {
+        q: 'Does Stripe charge extra for international cards or currency conversion?',
+        a: 'Yes. International cards add 1.5%, and currency conversion adds 1.0%. Both are applied on top of the base card rate in this calculator.',
+      },
+      {
+        q: 'Does Stripe have a monthly fee?',
+        a: 'No. Standard Stripe pricing has no setup fee, monthly fee, or hidden closure fee. Custom volume pricing is negotiated separately.',
+      },
+      {
+        q: 'Does this calculator store my numbers?',
+        a: 'No. Calculations run in your browser. Nothing you enter is sent to a server.',
+      },
+    ],
+  },
+  {
+    id: 'paypal',
+    slug: 'paypal-fee-calculator',
+    shortName: 'PayPal',
+    tag: 'Payment Processing',
+    keyFee: 'Card from 2.89% + $0.29; PayPal 3.49% + $0.49',
+    feeUrl: 'https://www.paypal.com/us/business/fees',
+    relatedGuide: 'stripe-vs-paypal-fees-2027',
+    rateHeadline: 'Card from 2.89% + $0.29 · PayPal 3.49% + $0.49',
+    title: 'PayPal Fee Calculator (2027)',
+    description:
+      'Calculate PayPal US business fees: card processing from 2.89% + $0.29, PayPal/Venmo 3.49% + $0.49, Pay Later and Apple Pay, with monthly net.',
+    h1: 'PayPal Business Fee & Payout Calculator (2027)',
+    subtitle:
+      'Compare PayPal, Venmo, card, Pay Later and Apple Pay rates side by side and see your real monthly take-home in seconds.',
+    pills: ['Cards From 2.89% + $0.29', 'PayPal / Venmo 3.49% + $0.49', 'Pay Later & Apple Pay'],
+    presets: [
+      { label: '$49 × 30 PayPal', values: { amount: 49, monthlySales: 30, paymentMethod: 'paypal' } },
+      { label: '$49 × 30 Cards', values: { amount: 49, monthlySales: 30, paymentMethod: 'card' } },
+      { label: '$199 × 10 Pay Later', values: { amount: 199, monthlySales: 10, paymentMethod: 'paylater' } },
+    ],
+    formulaRows: [
+      ['Card Processing', 'From 2.89% + $0.29 per transaction (US standard rate, volume-dependent)'],
+      ['PayPal / Venmo', '3.49% + $0.49 per transaction'],
+      ['Pay Later', '4.99% + $0.49 per transaction'],
+      ['Apple Pay', '2.99% + $0.49 per transaction'],
+      ['Monthly / Setup Fees', '$0 on a standard PayPal Business account'],
+    ],
+    faqs: [
+      {
+        q: 'What are PayPal business fees in 2027?',
+        a: 'Current published US rates start at 2.89% + $0.29 for card processing and 3.49% + $0.49 for PayPal and Venmo payments. Pay Later is 4.99% + $0.49 and Apple Pay is 2.99% + $0.49.',
+      },
+      {
+        q: 'Is the PayPal card rate guaranteed?',
+        a: 'No. PayPal publishes the card rate as "starting at" 2.89% + $0.29, so your negotiated rate can differ by volume and account history. Check the official fee page before pricing.',
+      },
+      {
+        q: 'Does PayPal charge a monthly fee?',
+        a: 'A standard PayPal Business account has no monthly fee. Separate products such as PayPal Advanced Credit and Debit Card Processing or Payflow have their own schedules.',
+      },
+      {
+        q: 'Does this calculator store my numbers?',
+        a: 'No. Calculations run in your browser. Nothing you enter is sent to a server.',
+      },
+    ],
+  },
+  {
+    id: 'etsy',
+    slug: 'etsy-fee-calculator',
+    shortName: 'Etsy',
+    tag: 'Marketplace',
+    keyFee: '6.5% transaction + 3% + $0.25 processing',
+    feeUrl: 'https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy',
+    relatedGuide: 'etsy-vs-ebay-fees-2027',
+    rateHeadline: '6.5% transaction · 3% + $0.25 processing · Offsite Ads capped $100',
+    title: 'Etsy Fee Calculator (2027)',
+    description:
+      'Calculate Etsy seller fees: 6.5% transaction, 3% + $0.25 processing, $0.20 listing and Offsite Ads, with real monthly profit.',
+    h1: 'Etsy Seller Fee & Profit Calculator (2027)',
+    subtitle:
+      'See what an Etsy order actually nets you after the 6.5% transaction fee, Etsy Payments processing, Offsite Ads and your product costs.',
+    pills: ['6.5% Transaction Fee', '3% + $0.25 Processing', 'Offsite Ads 15% / 12% Cap $100'],
+    presets: [
+      { label: '$49 × 30 No Ads', values: { itemPrice: 49, monthlySales: 30, offsiteAds: 'none', cogs: 12 } },
+      {
+        label: '$49 × 30 With Offsite Ads',
+        values: { itemPrice: 49, monthlySales: 30, offsiteAds: 'standard', cogs: 12 },
+      },
+      {
+        label: '$120 × 10 Shipped Order',
+        values: {
+          itemPrice: 120,
+          buyerShipping: 8,
+          salesTax: 9,
+          monthlySales: 10,
+          offsiteAds: 'discounted',
+          cogs: 35,
+        },
+      },
+    ],
+    formulaRows: [
+      ['Listing Fee', '$0.20 per listing, renewed every 4 months; another $0.20 per extra quantity sold'],
+      ['Transaction Fee', '6.5% of item price + buyer shipping + gift wrap (sales tax excluded)'],
+      ['Payment Processing (US)', '3% + $0.25 of the full order total, including shipping and sales tax'],
+      ['Offsite Ads', '15% below $10,000 trailing-12-month sales, 12% at or above $10,000; capped at $100 per order'],
+      ['Currency Conversion', '2.5% when your listing currency differs from your payment account currency'],
+      ['Regulatory Operating Fee', 'Varies by seller country — not included here; check your Etsy fee page'],
+    ],
+    faqs: [
+      {
+        q: 'What are Etsy seller fees in 2027?',
+        a: 'Etsy charges $0.20 per listing, a 6.5% transaction fee on the item price plus shipping and gift wrap, and US payment processing of 3% + $0.25 on the full order including tax. Offsite Ads add 15% (or 12% for shops above $10,000 in trailing sales), capped at $100 per order.',
+      },
+      {
+        q: 'Does Etsy charge the transaction fee on shipping and tax?',
+        a: 'The 6.5% transaction fee applies to your item price plus any shipping and gift wrap you charge, but not to sales tax. Etsy Payments processing of 3% + $0.25 is charged on the full buyer total including shipping and tax.',
+      },
+      {
+        q: 'What is the Etsy Offsite Ads cap?',
+        a: 'The Offsite Ads fee is capped at $100 for a single order, no matter how large. It only applies when Etsy attributes an order to one of its off-site advertising placements.',
+      },
+      {
+        q: 'Does this calculator store my numbers?',
+        a: 'No. Calculations run in your browser. Nothing you enter is sent to a server.',
+      },
+    ],
+  },
+  {
+    id: 'ebay',
+    slug: 'ebay-fee-calculator',
+    shortName: 'eBay',
+    tag: 'Marketplace',
+    keyFee: '13.6% final value + $0.40 per order',
+    feeUrl: 'https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822',
+    relatedGuide: 'etsy-vs-ebay-fees-2027',
+    rateHeadline: '13.6% + $0.40 most categories · 1.65% international',
+    title: 'eBay Fee Calculator (2027)',
+    description:
+      'Calculate eBay final value fees (13.6% + $0.40), international fees, promoted listing costs and your real monthly take-home.',
+    h1: 'eBay Seller Fee & Profit Calculator (2027)',
+    subtitle:
+      'Work out your true eBay payout after final value fees, per-order fees, international surcharges, ads and product costs — in seconds.',
+    pills: ['13.6% + $0.40 Most Categories', '1.65% International Fee', 'Optional Promoted Listings'],
+    presets: [
+      { label: '$49 × 30 Most Categories', values: { itemPrice: 49, monthlySales: 30, category: 'most', cogs: 15 } },
+      {
+        label: '$24 × 50 Small Orders',
+        values: { itemPrice: 24, monthlySales: 50, category: 'most', cogs: 7 },
+      },
+      {
+        label: '$199 × 10 Sneakers + 5% Ad',
+        values: { itemPrice: 199, monthlySales: 10, category: 'sneakers', adRatePct: 5, cogs: 70 },
+      },
+    ],
+    formulaRows: [
+      ['Insertion Fees', 'First 250 listings free per month, then $0.35 per listing'],
+      ['Final Value Fee (Most)', '13.6% of total sale up to $7,500 per item, then 2.35% above $7,500'],
+      ['Per-Order Fee', '$0.30 when the total sale is $10 or less, $0.40 above $10'],
+      ['Category Exceptions', 'Books/media 15.3%; collectible cards 13.25%; sneakers $150+ 8% with no per-order fee'],
+      ['International Fee', '1.65% of the total sale when the buyer or delivery address is outside the US'],
+      ['Currency Conversion', '3% when eBay converts funds for a US-registered seller'],
+      ['Promoted Listings', 'Optional ad rate you set (2%–100%), charged only on attributed sales'],
+    ],
+    faqs: [
+      {
+        q: 'What are eBay seller fees in 2027?',
+        a: 'For most categories eBay charges a 13.6% final value fee on the total amount of the sale up to $7,500 per item (2.35% above that), plus $0.30 per order at $10 or less and $0.40 above $10. There is no separate third-party payment processing fee.',
+      },
+      {
+        q: 'Does eBay charge the final value fee on shipping and sales tax?',
+        a: 'Yes. eBay calculates its final value fee on the total amount of the sale, which includes the item price, handling, buyer-paid shipping and sales tax. This is why the fee is higher than 13.6% of the item price alone.',
+      },
+      {
+        q: 'When does eBay charge the 1.65% international fee?',
+        a: 'eBay charges 1.65% of the total sale if the delivery address or the buyer’s registered address is outside the US, unless you use eBay International Shipping for an eligible listing. Sellers outside the US use their local fee schedule instead.',
+      },
+      {
+        q: 'Does this calculator store my numbers?',
+        a: 'No. Calculations run in your browser. Nothing you enter is sent to a server.',
       },
     ],
   },
