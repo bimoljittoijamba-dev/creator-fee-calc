@@ -93,11 +93,16 @@ function renderBrandWordmark() {
   return `<span class="brand-wordmark">CreatorFee<span class="brand-accent">Calc</span></span>`;
 }
 
-function renderAdSlot() {
+function renderAdSlot(prefix) {
   return `
     <aside class="ad-slot" data-ad-slot aria-label="Advertisement">
       <div class="ad-slot-label">Sponsored</div>
       <div id="container-1a50ad574c17d451d5e1de60aab313bd" data-ad-container></div>
+      <div class="ad-slot-fallback" data-ad-fallback>
+        <p class="ad-slot-fallback-title">This page stays free.</p>
+        <p class="ad-slot-fallback-text">Sponsor this calculator for ${SITE.sponsorRate} and reach creators checking their fees.</p>
+        <a class="ad-slot-fallback-link" href="${prefix}support/#sponsor">Sponsor this page</a>
+      </div>
       <script async data-cfasync="false" src="https://bauval.org/21/1a50ad574c17d451d5e1de60aab313bd"></script>
     </aside>`;
 }
@@ -299,7 +304,7 @@ function layout({
 
   <main class="container${reading ? ' reading' : ''}" id="main-content">
     ${bodyHtml}
-    ${showAd ? renderAdSlot() : ''}
+    ${showAd ? renderAdSlot(prefix) : ''}
   </main>
 
   <footer class="site-footer">

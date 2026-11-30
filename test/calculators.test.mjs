@@ -316,6 +316,10 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     assert.match(html, /FAQPage/);
     assert.match(html, /container-1a50ad574c17d451d5e1de60aab313bd/);
     assert.ok(
+      html.includes('href="../support/#sponsor"'),
+      `Missing sponsor fallback link for ${p.slug}`
+    );
+    assert.ok(
       html.includes(`<link rel="canonical" href="${SITE.url}/${p.slug}/">`),
       `Bad canonical for ${p.slug}`
     );

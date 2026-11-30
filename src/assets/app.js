@@ -1026,21 +1026,32 @@ function initLaunchRibbon() {
 
 function initAds() {
   const slots = document.querySelectorAll('[data-ad-slot]');
+  if (!slots.length) return;
+  const filledNow = [];
   const check = () => {
-    slots.forEach((slot) => {
+    slots.forEach((slot, i) => {
       const container = slot.querySelector('[data-ad-container]');
       const filled = Boolean(
         container?.childElementCount ||
           slot.querySelector('iframe, ins, .adsbygoogle, [data-ad-iframe]')
       );
+      if (filled) filledNow[i] = true;
       slot.classList.toggle('is-filled', filled);
+      // If an ad appears after the fallback showed, switch back to the ad.
+      if (filled) slot.classList.remove('is-fallback');
     });
   };
   const observer = new MutationObserver(check);
   observer.observe(document.body, { childList: true, subtree: true });
   check();
   setTimeout(check, 1200);
-  setTimeout(check, 3000);
+  setTimeout(() => {
+    check();
+    // No fill (ad blocker, empty inventory, or script failure): offer the slot to a sponsor.
+    slots.forEach((slot, i) => {
+      if (!filledNow[i]) slot.classList.add('is-fallback');
+    });
+  }, 3500);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

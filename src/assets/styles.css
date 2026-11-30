@@ -1782,6 +1782,53 @@ tr:last-child td {
   display: block;
 }
 
+/* No-fill fallback: turn the unsold slot into a quiet sponsor offer. */
+.ad-slot.is-fallback {
+  display: block;
+  max-height: none;
+  padding: var(--space-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-alt);
+}
+
+.ad-slot-fallback {
+  display: none;
+}
+
+.ad-slot.is-fallback .ad-slot-fallback {
+  display: block;
+}
+
+.ad-slot-fallback-title {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ad-slot-fallback-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.ad-slot-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.ad-slot-fallback-link:hover {
+  text-decoration: underline;
+}
+
 /* Footer */
 .site-footer {
   margin-top: var(--space-8);
