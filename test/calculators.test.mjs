@@ -347,8 +347,8 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
     const pgHtml = fs.readFileSync(pgPath, 'utf8');
     assert.equal(
       (pgHtml.match(/data-ad-slot/g) || []).length,
-      1,
-      `Static page ${pg.slug} should have exactly one ad slot`
+      0,
+      `Static page ${pg.slug} should have no ad slot`
     );
     assert.ok(
       pgHtml.includes(`<link rel="canonical" href="${SITE.url}/${pg.slug}/">`),

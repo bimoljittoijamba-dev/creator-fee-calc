@@ -181,6 +181,7 @@ function layout({
   activeSlug = '',
   reading = false,
   ogType = 'website',
+  showAd = true,
 }) {
   const chipHtml = [
     `<a class="chip" href="${prefix}"${activeSlug === '' ? ' aria-current="page"' : ''}>Compare</a>`,
@@ -298,7 +299,7 @@ function layout({
 
   <main class="container${reading ? ' reading' : ''}" id="main-content">
     ${bodyHtml}
-    ${renderAdSlot()}
+    ${showAd ? renderAdSlot() : ''}
   </main>
 
   <footer class="site-footer">
@@ -1694,6 +1695,7 @@ function buildStaticPage(page, baseUrl) {
     bodyHtml,
     activeSlug: page.slug,
     reading: page.id !== 'contact',
+    showAd: false,
   });
 }
 
@@ -1706,6 +1708,7 @@ function build404Page() {
     prefix: './',
     canonicalUrl: '',
     jsonLdBlocks: [],
+    showAd: false,
     bodyHtml: `
       <section class="hero">
         <h1>404 — Page Not Found</h1>
