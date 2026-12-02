@@ -247,7 +247,9 @@ function layout({
   <meta name="twitter:title" content="${seoTitle}">
   <meta name="twitter:description" content="${seoDescription}">
   <meta name="twitter:image" content="${escapeHtml(SITE.ogImage)}">
+  <link rel="icon" href="${prefix}favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="${prefix}assets/favicon.svg">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="${prefix}sitemap.xml">
   <link rel="stylesheet" href="${prefix}assets/styles.css?v=${ASSET_HASH}">
   <script>try{var t=localStorage.getItem('cfc-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   ${schemas}
@@ -1748,12 +1750,25 @@ ${entries
 `;
 }
 
+function buildSitemapTxt(baseUrl) {
+  const rootUrl = baseUrl || 'https://creatorfeecalc.pages.dev';
+  const entries = [
+    `${rootUrl}/`,
+    ...PLATFORMS.map((p) => `${rootUrl}/${p.slug}/`),
+    `${rootUrl}/blog/`,
+    ...BLOG_POSTS.map((b) => `${rootUrl}/blog/${b.slug}/`),
+    ...STATIC_PAGES.map((pg) => `${rootUrl}/${pg.slug}/`),
+  ];
+  return entries.join('\n') + '\n';
+}
+
 function buildRobots(baseUrl) {
   const rootUrl = baseUrl || 'https://creatorfeecalc.pages.dev';
   return `User-agent: *
 Allow: /
 
 Sitemap: ${rootUrl}/sitemap.xml
+Sitemap: ${rootUrl}/sitemap.txt
 `;
 }
 
@@ -1771,6 +1786,7 @@ export function build() {
   const baseUrl = parseArgs().baseUrl || SITE.url;
   ensureCleanDir(DIST);
   copyDir(path.join(ROOT, 'src', 'assets'), path.join(DIST, 'assets'));
+  fs.copyFileSync(path.join(ROOT, 'src', 'assets', 'favicon.ico'), path.join(DIST, 'favicon.ico'));
 
   const appJsPath = path.join(DIST, 'assets', 'app.js');
   const appJsSrc = fs.readFileSync(appJsPath, 'utf8').replace(
@@ -1784,6 +1800,7 @@ export function build() {
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
   fs.writeFileSync(path.join(DIST, '_headers'), buildHeaders(), 'utf8');
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), buildSitemap(baseUrl), 'utf8');
+  fs.writeFileSync(path.join(DIST, 'sitemap.txt'), buildSitemapTxt(baseUrl), 'utf8');
   fs.writeFileSync(path.join(DIST, 'robots.txt'), buildRobots(baseUrl), 'utf8');
 
   for (const p of PLATFORMS) {
