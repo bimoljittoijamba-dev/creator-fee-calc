@@ -271,10 +271,10 @@ function layout({
   <div class="consent-banner" id="consent-banner" data-ga-id="${SITE.gaMeasurementId}" role="region" aria-label="Analytics consent" hidden>
     <div class="container consent-inner">
       <p class="consent-title">Optional analytics — your choice</p>
-      <p class="consent-copy">We use Google Analytics to see which calculators and guides people use. Calculator inputs are never sent. Decline and nothing changes. <a class="consent-link" href="${prefix}privacy-policy/">Privacy Policy</a></p>
+      <p class="consent-copy">We use Google Analytics to see which calculators and guides are useful. Calculator inputs stay in your browser and are never sent. <a class="consent-link" href="${prefix}privacy-policy/">Privacy Policy</a></p>
       <div class="consent-actions">
-        <button class="btn btn-primary" id="consent-accept" type="button">Accept analytics</button>
-        <button class="btn btn-secondary" id="consent-decline" type="button">Decline</button>
+        <button class="btn btn-primary" id="consent-accept" type="button">OK</button>
+        <button class="btn btn-secondary" id="consent-decline" type="button">Opt out</button>
       </div>
       <p class="consent-status" id="consent-status" role="status" aria-live="polite"></p>
     </div>

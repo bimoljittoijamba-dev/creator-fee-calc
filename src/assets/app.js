@@ -945,9 +945,13 @@ function writeConsent(value) {
 }
 
 function loadAnalytics(id) {
-  if (!id || window.__cfcGaLoaded) return;
-  window.__cfcGaLoaded = true;
+  if (!id) return;
   window[`ga-disable-${id}`] = false;
+  if (typeof window.gtag === 'function') {
+    window.gtag('consent', 'update', { analytics_storage: 'granted' });
+  }
+  if (window.__cfcGaLoaded) return;
+  window.__cfcGaLoaded = true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() {
     window.dataLayer.push(arguments);
@@ -982,14 +986,14 @@ function initConsent() {
   const applyChoice = (choice) => {
     writeConsent(choice);
     banner.hidden = true;
-    if (choice === 'accepted') loadAnalytics(id);
-    else disableAnalytics(id);
-    if (status) status.textContent = choice === 'accepted' ? 'Analytics accepted.' : 'Analytics declined.';
+    if (choice === 'declined') disableAnalytics(id);
+    else loadAnalytics(id);
+    if (status) status.textContent = choice === 'declined' ? 'Analytics opted out.' : 'Analytics enabled.';
   };
 
   const savedChoice = readConsent();
-  if (savedChoice === 'accepted') loadAnalytics(id);
   if (savedChoice === 'declined') disableAnalytics(id);
+  else loadAnalytics(id);
   if (!savedChoice) banner.hidden = false;
 
   accept?.addEventListener('click', () => applyChoice('accepted'));

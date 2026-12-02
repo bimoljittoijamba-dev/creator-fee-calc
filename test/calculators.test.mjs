@@ -377,6 +377,7 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
   const privacyHtml = fs.readFileSync(path.join(distDir, 'privacy-policy', 'index.html'), 'utf8');
   assert.ok(privacyHtml.includes(SITE.gaMeasurementId));
   assert.ok(privacyHtml.includes('Optional Google Analytics'));
+  assert.ok(privacyHtml.includes('Opt out'));
   assert.ok(privacyHtml.includes('cfc-ga-consent'));
 
   const hub = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
@@ -408,4 +409,6 @@ test('Built dist/ output contains all SEO pages, JSON-LD, sitemap, and .nojekyll
   assert.ok(appJsText.includes('cfc-ga-consent'));
   assert.ok(appJsText.includes('googletagmanager.com/gtag/js'));
   assert.ok(appJsText.includes('analytics_storage'));
+  assert.ok(appJsText.includes("if (savedChoice === 'declined') disableAnalytics(id);"));
+  assert.ok(appJsText.includes('else loadAnalytics(id);'));
 });
